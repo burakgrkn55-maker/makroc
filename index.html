@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MakroKoç — Kişisel Kalori & Makro Takip</title>
+    <style>
+        /* --- TEMEL DEĞİŞKENLER (MODERN KARANLIK TEMA) --- */
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-elevated: #273549;
+            --bg-input: #0b1120;
+            --border: #334155;
+            --border-light: #475569;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+
+            --emerald: #10b981;
+            --emerald-hover: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --emerald-border: rgba(16, 185, 129, 0.35);
+
+            --teal: #14b8a6;
+            --sky: #38bdf8;
+            --sky-soft: rgba(56, 189, 248, 0.14);
+
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.14);
+
+            --rose: #f43f5e;
+            --rose-soft: rgba(244, 63, 94, 0.14);
+
+            --violet: #a78bfa;
+            --violet-soft: rgba(167, 139, 250, 0.14);
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding-bottom: 84px;
+            overflow-x: hidden;
+        }
+
+        @media (min-width: 768px) {
+            body { padding-bottom: 40px; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+        button, input, select {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- ÜST BAR (HEADER) --- */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 0 16px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(20, 184, 166, 0.14));
+            border: 1px solid var(--emerald-border);
+            color: var(--emerald);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .brand-title span { color: var(--emerald); }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .brand-sub { display: block; }
+        }
+
+        /* Masaüstü Navigasyon */
+        .nav-desk {
+            display: none;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: 4px;
+            border-radius: 12px;
+            gap: 4px;
+        }
+
+        @media (min-width: 768px) {
+            .nav-desk { display: flex; }
+        }
+
+        .nav-desk button {
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .nav-desk button:hover { color: var(--text-main); }
+        .nav-desk button.active {
+            background: var(--bg-card);
+            color: var(--emerald);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Tarih Seçici */
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 3px;
+        }
+
+        .date-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .date-btn:hover { background: var(--bg-card); color: #fff; }
+
+        .date-label {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0 8px;
+            min-width: 78px;
+            text-align: center;
+            color: var(--text-main);
+        }
+
+        .date-label:hover { color: var(--emerald); }
+
+        /* --- ANA KONTEYNER --- */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 18px 16px;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+        }
+
+        @media (min-width: 640px) {
+            .card { padding: 22px; }
+        }
+
+        /* --- DURUM & ALIŞKANLIK BARI --- */
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+        }
+
+        .day-type-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid var(--emerald-border);
+            background: var(--emerald-soft);
+            color: #6ee7b7;
+        }
+
+        .day-type-btn.rest {
+            border-color: var(--border-light);
+            background: var(--bg-input);
+            color: var(--text-muted);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--emerald);
+            flex-shrink: 0;
+        }
+
+        .day-type-btn.rest .dot { background: var(--text-dim); }
+
+        .badge-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 9px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .info-pill.habit {
+            border-color: rgba(167, 139, 250, 0.35);
+            background: var(--violet-soft);
+            color: #ddd6fe;
+        }
+
+        .info-pill.goal {
+            border-color: rgba(56, 189, 248, 0.35);
+            background: var(--sky-soft);
+            color: #bae6fd;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover { color: #fff; border-color: var(--border-light); }
+
+        /* --- KALORİ & MAKRO ÖZET --- */
+        .cal-top {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        @media (min-width: 560px) {
+            .cal-top {
+                flex-direction: row;
+                align-items: flex-end;
+                justify-content: space-between;
+            }
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .cal-big-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .cal-big {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            color: #fff;
+        }
+
+        @media (min-width: 640px) {
+            .cal-big { font-size: 46px; }
+        }
+
+        .cal-target-text {
+            font-size: 16px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .cal-rem-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 16px;
+            min-width: 140px;
+        }
+
+        .cal-rem-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--emerald);
+            line-height: 1.2;
+        }
+
+        .cal-rem-val.over { color: var(--rose); }
+        .cal-rem-val span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+        .bar-track {
+            width: 100%;
+            height: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--emerald), var(--teal));
+            transition: width 0.35s ease;
+        }
+
+        .bar-fill.over { background: var(--rose); }
+        .bar-fill.sky { background: var(--sky); }
+        .bar-fill.amber { background: var(--amber); }
+
+        .macro-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 560px) {
+            .macro-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .macro-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .macro-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .macro-name {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .text-emerald { color: var(--emerald); }
+        .text-sky { color: var(--sky); }
+        .text-amber { color: var(--amber); }
+        .text-rose { color: var(--rose); }
+        .text-violet { color: var(--violet); }
+
+        .macro-pct { font-size: 11px; font-weight: 700; color: var(--text-dim); }
+        .macro-nums { display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px; }
+        .macro-nums strong { font-size: 22px; color: #fff; font-weight: 800; }
+        .macro-nums span { font-size: 12px; color: var(--text-muted); }
+
+        .bar-track-sm {
+            width: 100%;
+            height: 7px;
+            background: var(--bg-card);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .macro-rem { font-size: 11px; color: var(--text-muted); }
+
+        /* --- BUTONLAR --- */
+        .btn-primary {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: var(--emerald);
+            color: #052e16;
+            font-size: 14px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        .btn-primary:hover { background: var(--emerald-hover); }
+        .btn-primary:active { transform: scale(0.99); }
+
+        .btn-secondary {
+            padding: 10px 14px;
+            border-radius: 11px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-danger {
+            padding: 10px 14px;
+            border-radius: 11px;
+            background: var(--rose);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-pill-emerald {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 10px;
+            background: var(--emerald-soft);
+            border: 1px solid var(--emerald-border);
+            color: #6ee7b7;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* --- ÖĞÜN KARTLARI --- */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-count {
+            font-size: 11px;
+            font-weight: 700;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .link-danger { font-size: 12px; font-weight: 700; color: var(--rose); }
+
+        .meal-cards-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .meal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .meal-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 16px;
+            background: rgba(11, 17, 32, 0.45);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .meal-card-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .meal-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border: 1px solid var(--emerald-border);
+        }
+
+        .meal-icon.ogle {
+            background: var(--amber-soft);
+            color: var(--amber);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        .meal-icon.aksam {
+            background: var(--sky-soft);
+            color: var(--sky);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .meal-icon.atistirmalik {
+            background: var(--violet-soft);
+            color: var(--violet);
+            border-color: rgba(167, 139, 250, 0.35);
+        }
+
+        .meal-card-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .meal-card-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .meal-add-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 11px;
+            border-radius: 9px;
+            background: var(--emerald-soft);
+            border: 1px solid var(--emerald-border);
+            color: #6ee7b7;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .meal-add-btn:hover { background: rgba(16, 185, 129, 0.24); }
+
+        .meal-card-body {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .meal-empty {
+            font-size: 12px;
+            color: var(--text-dim);
+            padding: 6px 4px;
+            text-align: center;
+        }
+
+        .log-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+
+        .log-info { min-width: 0; flex: 1; }
+        .log-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .log-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .log-macros {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+
+        .log-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .log-cal { text-align: right; }
+        .log-cal strong { font-size: 15px; color: #fff; display: block; line-height: 1.1; }
+        .log-cal span { font-size: 10px; color: var(--text-muted); }
+
+        .btn-del {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-del:hover { background: var(--rose-soft); color: var(--rose); }
+
+        .empty-state {
+            background: rgba(30, 41, 59, 0.45);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* --- ÖĞÜN SEÇİCİ BAR (BESİN EKLE) --- */
+        .meal-selector-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+        }
+
+        .meal-selector-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .meal-selector-pills {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        @media (min-width: 520px) {
+            .meal-selector-pills { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        .meal-pill {
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.15s;
+            text-align: center;
+        }
+
+        .meal-pill:hover { color: #fff; border-color: var(--border-light); }
+        .meal-pill.active {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #052e16;
+        }
+
+        /* --- BESİN EKLE: SEGMENT, ARAMA, KATEGORİ --- */
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: 5px;
+            border-radius: 14px;
+        }
+
+        .segmented button {
+            padding: 10px 8px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .segmented button.active {
+            background: var(--bg-card);
+            color: #fff;
+            border: 1px solid var(--border-light);
+        }
+
+        .search-wrap { position: relative; }
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 38px 12px 40px;
+            font-size: 14px;
+            color: #fff;
+            outline: none;
+        }
+
+        .search-input:focus { border-color: var(--emerald); }
+
+        .search-clear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            padding: 4px 6px;
+        }
+
+        .cat-scroll {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .cat-scroll::-webkit-scrollbar { display: none; }
+
+        .cat-chip {
+            padding: 8px 13px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            transition: all 0.15s;
+        }
+
+        .cat-chip:hover { color: #fff; border-color: var(--border-light); }
+        .cat-chip.active {
+            background: var(--emerald);
+            border-color: var(--emerald);
+            color: #052e16;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 580px) {
+            .food-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .food-card {
+            text-align: left;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            width: 100%;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .food-card:hover {
+            border-color: var(--emerald-border);
+            background: var(--bg-elevated);
+        }
+
+        .food-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .food-cat { font-size: 10px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 2px; }
+        .food-name { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.3; }
+        .food-base { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+        .food-cal-badge {
+            font-size: 12px;
+            font-weight: 800;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 8px;
+            color: #fff;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .food-macros { display: flex; gap: 12px; font-size: 11px; font-weight: 700; }
+
+        /* --- FORMLAR & PROFİL --- */
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .form-grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        @media (min-width: 560px) { .form-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+        .form-grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (min-width: 600px) { .form-grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .input, .select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 11px 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            outline: none;
+        }
+
+        .input:focus, .select:focus { border-color: var(--emerald); }
+
+        .habit-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 560px) {
+            .habit-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .habit-card {
+            text-align: left;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            transition: all 0.15s;
+        }
+
+        .habit-card:hover { border-color: var(--border-light); }
+        .habit-card.active {
+            border-color: var(--emerald);
+            background: var(--emerald-soft);
+        }
+
+        .habit-title { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+        .habit-desc { font-size: 11px; color: var(--text-muted); }
+
+        .calc-summary {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .calc-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .calc-top-row strong { color: #fff; }
+
+        .calc-macros-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+
+        .calc-macros-row span { font-size: 11px; color: var(--text-muted); display: block; }
+        .calc-macros-row strong { font-size: 18px; font-weight: 800; }
+
+        .eta-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--sky-soft);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            font-size: 12px;
+            color: #e0f2fe;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* --- MOBİL ALT NAVİGASYON --- */
+        .nav-mob {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 30;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            height: 64px;
+        }
+
+        @media (min-width: 768px) { .nav-mob { display: none; } }
+
+        .nav-mob button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .nav-mob button.active { color: var(--emerald); }
+
+        /* --- MODALLAR --- */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .modal-title { font-size: 17px; font-weight: 800; color: #fff; }
+        .modal-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+        .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .preset-btn {
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .preset-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .preview-grid span { font-size: 10px; color: var(--text-muted); display: block; text-transform: uppercase; font-weight: 700; }
+        .preview-grid strong { font-size: 14px; font-weight: 800; }
+
+        /* --- TOAST --- */
+        .toast {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            z-index: 60;
+            background: var(--bg-card);
+            border: 1px solid var(--emerald-border);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- ÜST ÇUBUK -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">Makro<span>Koç</span></div>
+                    <div class="brand-sub">Kişisel Kalori &amp; Hedef Asistanı</div>
+                </div>
+            </div>
+
+            <nav class="nav-desk">
+                <button type="button" id="nav-desk-dashboard" class="active" onclick="switchTab('dashboard')">Bugün</button>
+                <button type="button" id="nav-desk-add" onclick="switchTab('add')">Besin Ekle</button>
+                <button type="button" id="nav-desk-profile" onclick="switchTab('profile')">Profil &amp; Hedef</button>
+            </nav>
+
+            <div class="date-picker">
+                <button type="button" class="date-btn" onclick="changeDate(-1)" title="Önceki Gün">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button type="button" class="date-label" id="date-display" onclick="goToToday()">Bugün</button>
+                <button type="button" class="date-btn" onclick="changeDate(1)" title="Sonraki Gün">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="container">
+
+        <!-- ======================= SEKME 1: BUGÜN ======================= -->
+        <section id="tab-dashboard" class="stack">
+            <div class="status-bar">
+                <button type="button" id="btn-day-type" class="day-type-btn" onclick="toggleDayType()">
+                    <span class="dot"></span>
+                    <span>Antrenman Günü</span>
+                </button>
+                <div class="badge-group">
+                    <span id="dash-habit-badge" class="info-pill habit">Yüksek Protein</span>
+                    <span id="dash-goal-badge" class="info-pill goal">Hedefe kalan: 5.0 kg</span>
+                    <button type="button" class="icon-btn" onclick="switchTab('profile')" title="Profil ve Hedefleri Düzenle">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="cal-top">
+                    <div>
+                        <div class="eyebrow">Günlük Kalori</div>
+                        <div class="cal-big-row">
+                            <span id="cal-consumed" class="cal-big">0</span>
+                            <span class="cal-target-text">/ <span id="cal-target">2400</span> kcal</span>
+                        </div>
+                    </div>
+                    <div class="cal-rem-box">
+                        <div class="eyebrow" style="margin-bottom:2px;">Kalan</div>
+                        <div id="cal-remaining" class="cal-rem-val">2400 <span>kcal</span></div>
+                    </div>
+                </div>
+
+                <div class="bar-track">
+                    <div id="cal-bar" class="bar-fill" style="width: 0%;"></div>
+                </div>
+
+                <div class="macro-grid">
+                    <div class="macro-card">
+                        <div class="macro-head">
+                            <span class="macro-name text-emerald">Protein</span>
+                            <span id="prot-pct" class="macro-pct">0%</span>
+                        </div>
+                        <div class="macro-nums">
+                            <strong id="prot-consumed">0</strong>
+                            <span>/ <span id="prot-target">170</span>g</span>
+                        </div>
+                        <div class="bar-track-sm">
+                            <div id="prot-bar" class="bar-fill" style="width: 0%;"></div>
+                        </div>
+                        <div id="prot-rem" class="macro-rem">170g kaldı</div>
+                    </div>
+
+                    <div class="macro-card">
+                        <div class="macro-head">
+                            <span class="macro-name text-sky">Karbonhidrat</span>
+                            <span id="carb-pct" class="macro-pct">0%</span>
+                        </div>
+                        <div class="macro-nums">
+                            <strong id="carb-consumed">0</strong>
+                            <span>/ <span id="carb-target">240</span>g</span>
+                        </div>
+                        <div class="bar-track-sm">
+                            <div id="carb-bar" class="bar-fill sky" style="width: 0%;"></div>
+                        </div>
+                        <div id="carb-rem" class="macro-rem">240g kaldı</div>
+                    </div>
+
+                    <div class="macro-card">
+                        <div class="macro-head">
+                            <span class="macro-name text-amber">Yağ</span>
+                            <span id="fat-pct" class="macro-pct">0%</span>
+                        </div>
+                        <div class="macro-nums">
+                            <strong id="fat-consumed">0</strong>
+                            <span>/ <span id="fat-target">68</span>g</span>
+                        </div>
+                        <div class="bar-track-sm">
+                            <div id="fat-bar" class="bar-fill amber" style="width: 0%;"></div>
+                        </div>
+                        <div id="fat-rem" class="macro-rem">68g kaldı</div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-primary" onclick="switchTab('add')">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Besin / Öğün Ekle
+            </button>
+
+            <div class="stack" style="gap: 10px;">
+                <div class="section-head">
+                    <h2 class="section-title">
+                        Günlük Öğünler
+                        <span id="log-count" class="badge-count">0</span>
+                    </h2>
+                    <button type="button" id="btn-reset-day" class="link-danger hidden" onclick="openModal('modal-reset')">Günü Sıfırla</button>
+                </div>
+                <div id="meal-log-list" class="meal-cards-stack"></div>
+            </div>
+        </section>
+
+        <!-- ======================= SEKME 2: BESİN EKLE ======================= -->
+        <section id="tab-add" class="stack hidden">
+            <!-- Öğün Seçici -->
+            <div class="meal-selector-box">
+                <div class="meal-selector-label">Hangi Öğüne Eklenecek?</div>
+                <div id="add-meal-selector" class="meal-selector-pills"></div>
+            </div>
+
+            <div class="segmented">
+                <button type="button" id="btn-mode-quick" class="active" onclick="switchAddMode('quick')">Besin Veritabanı</button>
+                <button type="button" id="btn-mode-manual" onclick="switchAddMode('manual')">Manuel / Kaba Giriş</button>
+            </div>
+
+            <!-- Veritabanı -->
+            <div id="add-mode-quick" class="stack" style="gap: 12px;">
+                <div class="section-head">
+                    <div>
+                        <div style="font-size:12px; color:var(--text-main); font-weight:700;">Sporcu, Supplement &amp; Genel Besin Veritabanı</div>
+                        <div style="font-size:11px; color:var(--text-muted);">Referans: USDA FoodData Central &amp; TürKomp</div>
+                    </div>
+                    <button type="button" class="btn-pill-emerald" onclick="openModal('modal-custom-food')">+ Özel Besin Ekle</button>
+                </div>
+
+                <div class="search-wrap">
+                    <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                    <input type="text" id="food-search-input" class="search-input" placeholder="Ara... (örn: whey, izole, pirinç unu, tavuk, lor, döner)" oninput="renderQuickFoods()">
+                    <button type="button" id="btn-clear-search" class="search-clear hidden" onclick="clearFoodSearch()">✕</button>
+                </div>
+
+                <div id="food-category-tabs" class="cat-scroll"></div>
+
+                <div style="font-size:11px; color:var(--text-muted); padding:0 2px;">
+                    <span id="food-result-count">0 besin listeleniyor</span>
+                </div>
+
+                <div id="quick-food-grid" class="food-grid"></div>
+            </div>
+
+            <!-- Manuel / Kaba Giriş -->
+            <div id="add-mode-manual" class="hidden">
+                <form class="card stack" style="gap: 14px;" onsubmit="handleManualSubmit(event)">
+                    <div>
+                        <h3 style="font-size:16px; font-weight:800; color:#fff;">Hızlı / Kaba Giriş</h3>
+                        <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Dışarıda yediğin bir öğünü sadece adı, kalorisi ve opsiyonel protein değeriyle saniyeler içinde ekle.</p>
+                    </div>
+
+                    <div class="field">
+                        <label for="man-name">Yemek Adı</label>
+                        <input type="text" id="man-name" class="input" placeholder="Örn: Dışarıda tavuk dürüm">
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field">
+                            <label for="man-cal" class="text-emerald">Kalori (kcal) *</label>
+                            <input type="number" id="man-cal" class="input" required min="1" step="any" placeholder="Örn: 550">
+                        </div>
+                        <div class="field">
+                            <label for="man-prot">Protein (g) (Opsiyonel)</label>
+                            <input type="number" id="man-prot" class="input" min="0" step="any" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="field">
+                            <label for="man-carb">Karbonhidrat (g)</label>
+                            <input type="number" id="man-carb" class="input" min="0" step="any" placeholder="0">
+                        </div>
+                        <div class="field">
+                            <label for="man-fat">Yağ (g)</label>
+                            <input type="number" id="man-fat" class="input" min="0" step="any" placeholder="0">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Seçili Öğüne Ekle</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ======================= SEKME 3: PROFİL & HEDEF ======================= -->
+        <section id="tab-profile" class="stack hidden">
+            <div class="card stack" style="gap: 18px;">
+                <div>
+                    <h2 style="font-size:18px; font-weight:800; color:#fff;">Profil, Hedef Kilo &amp; Yeme Alışkanlığı</h2>
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                        Mevcut kilon ve <strong class="text-emerald">hedef kilon</strong> karşılaştırılarak kalori açığı/fazlası, makroların ve tahmini varış süren otomatik hesaplanır.
+                    </p>
+                </div>
+
+                <div class="form-grid-4">
+                    <div class="field">
+                        <label for="prof-height">Boy (cm)</label>
+                        <input type="number" id="prof-height" class="input" min="100" max="250" oninput="updateProfileLive()">
+                    </div>
+                    <div class="field">
+                        <label for="prof-weight">Mevcut Kilo (kg)</label>
+                        <input type="number" id="prof-weight" class="input" min="30" max="250" step="0.1" oninput="updateProfileLive()">
+                    </div>
+                    <div class="field">
+                        <label for="prof-target-weight" class="text-emerald">Hedef Kilo (kg)</label>
+                        <input type="number" id="prof-target-weight" class="input" min="30" max="250" step="0.1" oninput="updateProfileLive()">
+                    </div>
+                    <div class="field">
+                        <label for="prof-age">Yaş</label>
+                        <input type="number" id="prof-age" class="input" min="12" max="100" oninput="updateProfileLive()">
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="field">
+                        <label for="prof-gender">Cinsiyet</label>
+                        <select id="prof-gender" class="select" onchange="updateProfileLive()">
+                            <option value="male">Erkek</option>
+                            <option value="female">Kadın</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="prof-activity">Aktivite Seviyesi</label>
+                        <select id="prof-activity" class="select" onchange="updateProfileLive()">
+                            <option value="1.2">Sedanter (Masa başı)</option>
+                            <option value="1.375">Hafif Aktif (1-2 gün spor)</option>
+                            <option value="1.55">Orta Aktif (3-4 gün spor)</option>
+                            <option value="1.725">Çok Aktif (5-6 gün spor)</option>
+                            <option value="1.9">Sporcu (Günde 1-2 ağır)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="prof-rate">Haftalık Değişim Hızı</label>
+                        <select id="prof-rate" class="select" onchange="updateProfileLive()">
+                            <option value="0.25">0.25 kg / hafta (Yavaş &amp; Temiz)</option>
+                            <option value="0.5">0.50 kg / hafta (Dengeli / Önerilen)</option>
+                            <option value="0.75">0.75 kg / hafta (Hızlı)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Yeme Alışkanlığı -->
+                <div class="field">
+                    <label>Yeme Alışkanlığın (Makro oranlarını otomatik dengeler)</label>
+                    <div id="habit-grid" class="habit-grid"></div>
+                </div>
+
+                <!-- Hesap Özeti -->
+                <div class="calc-summary">
+                    <div class="calc-top-row">
+                        <span>BMR (Bazal): <strong id="calc-bmr">-</strong> kcal</span>
+                        <span>TDEE (İhtiyaç): <strong id="calc-tdee">-</strong> kcal</span>
+                        <span>Mod: <strong id="calc-mode-label" class="text-emerald">-</strong></span>
+                    </div>
+                    <div class="calc-macros-row">
+                        <div><span>Günlük Hedef</span><strong id="calc-target-cal">-</strong></div>
+                        <div><span class="text-emerald">Protein</span><strong id="calc-target-prot" class="text-emerald">-</strong></div>
+                        <div><span class="text-sky">Karb</span><strong id="calc-target-carb" class="text-sky">-</strong></div>
+                        <div><span class="text-amber">Yağ</span><strong id="calc-target-fat" class="text-amber">-</strong></div>
+                    </div>
+                    <div id="calc-eta-box" class="eta-box">
+                        <span id="calc-eta-text">Hedefine tahmini varış hesaplanıyor...</span>
+                        <strong id="calc-eta-date"></strong>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" onclick="saveProfileButton()">Kaydet ve Uygula</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBİL ALT NAVİGASYON -->
+    <nav class="nav-mob">
+        <button type="button" id="nav-mob-dashboard" class="active" onclick="switchTab('dashboard')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3"/></svg>
+            <span>Bugün</span>
+        </button>
+        <button type="button" id="nav-mob-add" onclick="switchTab('add')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Besin Ekle</span>
+        </button>
+        <button type="button" id="nav-mob-profile" onclick="switchTab('profile')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <span>Profil &amp; Hedef</span>
+        </button>
+    </nav>
+
+    <!-- MODAL: MİKTAR SEÇ -->
+    <div id="modal-qty" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div>
+                    <div id="modal-qty-name" class="modal-title">Besin</div>
+                    <div id="modal-qty-unit-info" class="modal-sub">100 g başına</div>
+                </div>
+                <button type="button" class="icon-btn" onclick="closeModal('modal-qty')">✕</button>
+            </div>
+
+            <div id="modal-qty-presets" class="preset-row"></div>
+
+            <div class="field">
+                <label for="modal-qty-input">Miktar (<span id="modal-qty-unit-label">g</span>)</label>
+                <input type="number" id="modal-qty-input" class="input" min="0.1" step="any" oninput="updateQtyPreview()" style="font-size:18px; padding:12px;">
+            </div>
+
+            <div class="preview-grid">
+                <div><span>Kalori</span><strong id="prev-cal">0</strong></div>
+                <div><span class="text-emerald">Prot</span><strong id="prev-prot" class="text-emerald">0g</strong></div>
+                <div><span class="text-sky">Karb</span><strong id="prev-carb" class="text-sky">0g</strong></div>
+                <div><span class="text-amber">Yağ</span><strong id="prev-fat" class="text-amber">0g</strong></div>
+            </div>
+
+            <button type="button" class="btn-primary" onclick="confirmAddQuickFood()">Listeye Ekle</button>
+        </div>
+    </div>
+
+    <!-- MODAL: ÖZEL BESİN EKLE (FAVORİLERİM) -->
+    <div id="modal-custom-food" class="modal-backdrop hidden">
+        <form class="modal-box" onsubmit="handleAddCustomFood(event)">
+            <div class="modal-head">
+                <div>
+                    <div class="modal-title">Özel Besin Ekle</div>
+                    <div class="modal-sub">Favorilerim kategorisine kalıcı kaydedilir</div>
+                </div>
+                <button type="button" class="icon-btn" onclick="closeModal('modal-custom-food')">✕</button>
+            </div>
+
+            <div class="field">
+                <label for="cf-name">Besin / Marka Adı</label>
+                <input type="text" id="cf-name" class="input" required placeholder="Örn: HIQ Whey Çikolata">
+            </div>
+
+            <div class="form-grid-2">
+                <div class="field">
+                    <label for="cf-base">Baz Miktar</label>
+                    <input type="number" id="cf-base" class="input" required value="100" min="0.1" step="any">
+                </div>
+                <div class="field">
+                    <label for="cf-unit">Birim</label>
+                    <select id="cf-unit" class="select">
+                        <option value="g">g (gram)</option>
+                        <option value="ml">ml</option>
+                        <option value="adet">adet</option>
+                        <option value="ölçek">ölçek</option>
+                        <option value="porsiyon">porsiyon</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="field">
+                    <label for="cf-cal">Kalori (kcal)</label>
+                    <input type="number" id="cf-cal" class="input" required min="0" step="any" placeholder="380">
+                </div>
+                <div class="field">
+                    <label for="cf-prot" class="text-emerald">Protein (g)</label>
+                    <input type="number" id="cf-prot" class="input" required min="0" step="any" placeholder="76">
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="field">
+                    <label for="cf-carb" class="text-sky">Karb (g)</label>
+                    <input type="number" id="cf-carb" class="input" min="0" step="any" value="0">
+                </div>
+                <div class="field">
+                    <label for="cf-fat" class="text-amber">Yağ (g)</label>
+                    <input type="number" id="cf-fat" class="input" min="0" step="any" value="0">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Favorilerime Kaydet</button>
+        </form>
+    </div>
+
+    <!-- MODAL: GÜNÜ SIFIRLA -->
+    <div id="modal-reset" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width:320px; text-align:center;">
+            <div class="modal-title">Günü Sıfırla?</div>
+            <p style="font-size:13px; color:var(--text-muted);">Seçili tarihteki tüm öğün kayıtları silinecek.</p>
+            <div class="form-grid-2">
+                <button type="button" class="btn-secondary" onclick="closeModal('modal-reset')">Vazgeç</button>
+                <button type="button" class="btn-danger" onclick="confirmResetDay()">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast">
+        <span class="dot"></span>
+        <span id="toast-msg">Eklendi</span>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // --- GÜVENLİ LOCALSTORAGE ---
+            function safeGet(key, fallback) {
+                try {
+                    var raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (e) {
+                    return fallback;
+                }
+            }
+
+            function safeSet(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (e) {
+                    // Önizleme ortamı kısıtlıysa sessizce devam et
+                }
+            }
+
+            // --- YARDIMCI FONKSİYONLAR ---
+            function getTodayISO() {
+                var d = new Date();
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            }
+
+            function formatDateLabel(iso) {
+                if (iso === getTodayISO()) return 'Bugün';
+                var p = iso.split('-');
+                if (p.length !== 3) return iso;
+                var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+                return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // --- YEME ALIŞKANLIKLARI ---
+            var EATING_HABITS = [
+                { id: 'if168', name: 'Aralıklı Oruç (16:8)', short: '16:8 Oruç', desc: 'Yeme penceresi 14:00 – 22:00 · Dengeli yüksek protein', protRatio: 0.30, fatRatio: 0.28 },
+                { id: 'highprot', name: 'Yüksek Protein / Sporcu', short: 'Yüksek Protein', desc: 'Kas koruma ve gelişim odaklı yüksek protein oranı', protRatio: 0.35, fatRatio: 0.23 },
+                { id: 'classic', name: 'Klasik (3 Ana Öğün)', short: '3 Ana Öğün', desc: 'Dengeli karbonhidrat, protein ve yağ dağılımı', protRatio: 0.25, fatRatio: 0.27 },
+                { id: 'lowcarb', name: 'Düşük Karbonhidrat (Low Carb)', short: 'Low Carb', desc: 'Düşük karbonhidrat, yüksek sağlıklı yağ & protein', protRatio: 0.32, fatRatio: 0.45 },
+                { id: 'vegetarian', name: 'Vejetaryen', short: 'Vejetaryen', desc: 'Bitkisel protein & süt ürünleri dengeli dağılım', protRatio: 0.22, fatRatio: 0.28 }
+            ];
+
+            var DEFAULT_PROFILE = {
+                height: 180,
+                weight: 85,
+                targetWeight: 80,
+                age: 24,
+                gender: 'male',
+                activity: 1.55,
+                rate: 0.5,
+                habit: 'highprot'
+            };
+
+            // --- ÖĞÜNLER ---
+            var MEALS = [
+                {
+                    id: 'kahvalti',
+                    name: 'Kahvaltı',
+                    short: 'Kahvaltı',
+                    iconClass: '',
+                    svg: '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>'
+                },
+                {
+                    id: 'ogle',
+                    name: 'Öğle Yemeği',
+                    short: 'Öğle Yemeği',
+                    iconClass: 'ogle',
+                    svg: '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16M6 11a6 6 0 0012 0M5 18h14M12 3v4"/></svg>'
+                },
+                {
+                    id: 'aksam',
+                    name: 'Akşam Yemeği',
+                    short: 'Akşam Yemeği',
+                    iconClass: 'aksam',
+                    svg: '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>'
+                },
+                {
+                    id: 'atistirmalik',
+                    name: 'Atıştırmalık',
+                    short: 'Atıştırmalık',
+                    iconClass: 'atistirmalik',
+                    svg: '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>'
+                }
+            ];
+
+            // --- 88 BESİNLİK VERİTABANI (USDA FoodData Central & TürKomp Referanslı) ---
+            var DEFAULT_FOODS = [
+                // Sporcu & Supplement (14)
+                { id: 'sp1', cat: 'Sporcu & Supplement', name: 'Whey Protein Tozu', baseQty: 30, unit: 'g', cal: 120, prot: 24, carb: 2, fat: 1.5 },
+                { id: 'sp2', cat: 'Sporcu & Supplement', name: 'İzole Whey Protein (ISO)', baseQty: 30, unit: 'g', cal: 112, prot: 26, carb: 0.8, fat: 0.4 },
+                { id: 'sp3', cat: 'Sporcu & Supplement', name: 'Kazein Protein Tozu', baseQty: 30, unit: 'g', cal: 110, prot: 24, carb: 2, fat: 0.8 },
+                { id: 'sp4', cat: 'Sporcu & Supplement', name: 'Mass Gainer (Kilo Aldırıcı)', baseQty: 100, unit: 'g', cal: 385, prot: 22, carb: 68, fat: 2.5 },
+                { id: 'sp5', cat: 'Sporcu & Supplement', name: 'Protein Bar (Standart)', baseQty: 1, unit: 'adet', cal: 210, prot: 20, carb: 18, fat: 7 },
+                { id: 'sp6', cat: 'Sporcu & Supplement', name: 'Pirinç Unu (Cream of Rice)', baseQty: 50, unit: 'g', cal: 180, prot: 3.5, carb: 40, fat: 0.4 },
+                { id: 'sp7', cat: 'Sporcu & Supplement', name: 'Yulaf Unu (Sporcu)', baseQty: 50, unit: 'g', cal: 190, prot: 6.5, carb: 31, fat: 3.5 },
+                { id: 'sp8', cat: 'Sporcu & Supplement', name: 'Kreatin Monohidrat', baseQty: 5, unit: 'g', cal: 0, prot: 0, carb: 0, fat: 0 },
+                { id: 'sp9', cat: 'Sporcu & Supplement', name: 'BCAA Tozu (Şekersiz)', baseQty: 10, unit: 'g', cal: 30, prot: 7, carb: 0.5, fat: 0 },
+                { id: 'sp10', cat: 'Sporcu & Supplement', name: 'Pre-Workout (Antrenman Öncesi)', baseQty: 10, unit: 'g', cal: 15, prot: 0, carb: 3.5, fat: 0 },
+                { id: 'sp11', cat: 'Sporcu & Supplement', name: 'Protein Süt', baseQty: 250, unit: 'ml', cal: 140, prot: 15, carb: 13, fat: 3 },
+                { id: 'sp12', cat: 'Sporcu & Supplement', name: 'Protein Puding (Kase)', baseQty: 200, unit: 'g', cal: 152, prot: 20, carb: 10, fat: 3.5 },
+                { id: 'sp13', cat: 'Sporcu & Supplement', name: 'Fıstık Ezmesi (%100 Doğal)', baseQty: 15, unit: 'g', cal: 92, prot: 4.2, carb: 2.8, fat: 7.5 },
+                { id: 'sp14', cat: 'Sporcu & Supplement', name: 'Protein Shake (Hazır)', baseQty: 330, unit: 'ml', cal: 190, prot: 30, carb: 10, fat: 3 },
+
+                // Et & Tavuk & Balık (16)
+                { id: 'et1', cat: 'Et & Tavuk & Balık', name: 'Tavuk Göğsü (Pişmiş)', baseQty: 100, unit: 'g', cal: 165, prot: 31, carb: 0, fat: 3.6 },
+                { id: 'et2', cat: 'Et & Tavuk & Balık', name: 'Tavuk Göğsü (Çiğ)', baseQty: 100, unit: 'g', cal: 120, prot: 22.5, carb: 0, fat: 2.6 },
+                { id: 'et3', cat: 'Et & Tavuk & Balık', name: 'Tavuk But (Derisiz Pişmiş)', baseQty: 100, unit: 'g', cal: 179, prot: 26, carb: 0, fat: 8 },
+                { id: 'et4', cat: 'Et & Tavuk & Balık', name: 'Hindi Füme', baseQty: 100, unit: 'g', cal: 110, prot: 20, carb: 2, fat: 2 },
+                { id: 'et5', cat: 'Et & Tavuk & Balık', name: 'Hindi Göğsü (Pişmiş)', baseQty: 100, unit: 'g', cal: 135, prot: 29, carb: 0, fat: 1.7 },
+                { id: 'et6', cat: 'Et & Tavuk & Balık', name: 'Dana Kıyma (%5 Yağlı)', baseQty: 100, unit: 'g', cal: 137, prot: 21, carb: 0, fat: 5 },
+                { id: 'et7', cat: 'Et & Tavuk & Balık', name: 'Dana Kıyma (%10 Yağlı)', baseQty: 100, unit: 'g', cal: 176, prot: 20, carb: 0, fat: 10 },
+                { id: 'et8', cat: 'Et & Tavuk & Balık', name: 'Dana Kıyma (%15 Yağlı)', baseQty: 100, unit: 'g', cal: 215, prot: 18.6, carb: 0, fat: 15 },
+                { id: 'et9', cat: 'Et & Tavuk & Balık', name: 'Dana Bonfile (Pişmiş)', baseQty: 100, unit: 'g', cal: 212, prot: 29, carb: 0, fat: 10 },
+                { id: 'et10', cat: 'Et & Tavuk & Balık', name: 'Köfte (Izgara / Az Yağlı)', baseQty: 100, unit: 'g', cal: 215, prot: 22, carb: 4, fat: 12 },
+                { id: 'et11', cat: 'Et & Tavuk & Balık', name: 'Kavurma (Sade)', baseQty: 100, unit: 'g', cal: 315, prot: 25, carb: 0, fat: 24 },
+                { id: 'et12', cat: 'Et & Tavuk & Balık', name: 'Ton Balığı (Suda / Süzülmüş)', baseQty: 100, unit: 'g', cal: 116, prot: 26, carb: 0, fat: 1 },
+                { id: 'et13', cat: 'Et & Tavuk & Balık', name: 'Somon (Pişmiş)', baseQty: 100, unit: 'g', cal: 206, prot: 22, carb: 0, fat: 12.5 },
+                { id: 'et14', cat: 'Et & Tavuk & Balık', name: 'Levrek / Çipura (Izgara)', baseQty: 100, unit: 'g', cal: 124, prot: 23.6, carb: 0, fat: 2.6 },
+                { id: 'et15', cat: 'Et & Tavuk & Balık', name: 'Yumurta (Tam - Orta Boy)', baseQty: 1, unit: 'adet', cal: 72, prot: 6.3, carb: 0.4, fat: 5 },
+                { id: 'et16', cat: 'Et & Tavuk & Balık', name: 'Yumurta Akı', baseQty: 1, unit: 'adet', cal: 17, prot: 3.6, carb: 0.2, fat: 0.1 },
+
+                // Süt Ürünleri (10)
+                { id: 'su1', cat: 'Süt Ürünleri', name: 'Lor Peyniri (Tuzsuz / Az Yağlı)', baseQty: 100, unit: 'g', cal: 98, prot: 17, carb: 3, fat: 2 },
+                { id: 'su2', cat: 'Süt Ürünleri', name: 'Süzme Yoğurt', baseQty: 100, unit: 'g', cal: 97, prot: 9, carb: 4, fat: 5 },
+                { id: 'su3', cat: 'Süt Ürünleri', name: 'Normal Yoğurt (Yarım Yağlı)', baseQty: 200, unit: 'g', cal: 112, prot: 8, carb: 9, fat: 4.5 },
+                { id: 'su4', cat: 'Süt Ürünleri', name: 'Kefir (Sade)', baseQty: 250, unit: 'ml', cal: 125, prot: 8.5, carb: 10, fat: 5 },
+                { id: 'su5', cat: 'Süt Ürünleri', name: 'Tam Yağlı Süt', baseQty: 250, unit: 'ml', cal: 153, prot: 8, carb: 12, fat: 8 },
+                { id: 'su6', cat: 'Süt Ürünleri', name: 'Yarım Yağlı Süt', baseQty: 250, unit: 'ml', cal: 118, prot: 8, carb: 12, fat: 4 },
+                { id: 'su7', cat: 'Süt Ürünleri', name: 'Beyaz Peynir (Yarım Yağlı)', baseQty: 30, unit: 'g', cal: 65, prot: 5.5, carb: 0.5, fat: 4.5 },
+                { id: 'su8', cat: 'Süt Ürünleri', name: 'Kaşar Peyniri', baseQty: 30, unit: 'g', cal: 102, prot: 7.5, carb: 0.6, fat: 7.8 },
+                { id: 'su9', cat: 'Süt Ürünleri', name: 'Tulum Peyniri', baseQty: 30, unit: 'g', cal: 96, prot: 6.2, carb: 0.5, fat: 7.6 },
+                { id: 'su10', cat: 'Süt Ürünleri', name: 'Ayran (Tam Yağlı)', baseQty: 250, unit: 'ml', cal: 90, prot: 5, carb: 7, fat: 4.5 },
+
+                // Karbonhidrat & Tahıl (15)
+                { id: 'kb1', cat: 'Karbonhidrat & Tahıl', name: 'Basmati Pirinç (Pişmiş)', baseQty: 100, unit: 'g', cal: 121, prot: 3.5, carb: 25.2, fat: 0.4 },
+                { id: 'kb2', cat: 'Karbonhidrat & Tahıl', name: 'Baldo Pirinç Pilavı (Az Yağlı)', baseQty: 100, unit: 'g', cal: 142, prot: 2.7, carb: 28, fat: 2.1 },
+                { id: 'kb3', cat: 'Karbonhidrat & Tahıl', name: 'Bulgur Pilavı (Pişmiş)', baseQty: 100, unit: 'g', cal: 112, prot: 3.1, carb: 20, fat: 2.2 },
+                { id: 'kb4', cat: 'Karbonhidrat & Tahıl', name: 'Yulaf Ezmesi (Kuru)', baseQty: 50, unit: 'g', cal: 185, prot: 6.5, carb: 30, fat: 3.5 },
+                { id: 'kb5', cat: 'Karbonhidrat & Tahıl', name: 'Tam Buğday Ekmeği', baseQty: 1, unit: 'dilim', cal: 80, prot: 3, carb: 14, fat: 1 },
+                { id: 'kb6', cat: 'Karbonhidrat & Tahıl', name: 'Çavdar Ekmeği', baseQty: 1, unit: 'dilim', cal: 75, prot: 2.6, carb: 13.5, fat: 0.9 },
+                { id: 'kb7', cat: 'Karbonhidrat & Tahıl', name: 'Kepekli Makarna (Pişmiş)', baseQty: 100, unit: 'g', cal: 124, prot: 5.3, carb: 26.5, fat: 0.5 },
+                { id: 'kb8', cat: 'Karbonhidrat & Tahıl', name: 'Klasik Makarna (Pişmiş)', baseQty: 100, unit: 'g', cal: 157, prot: 5.8, carb: 30.6, fat: 0.9 },
+                { id: 'kb9', cat: 'Karbonhidrat & Tahıl', name: 'Haşlanmış Patates', baseQty: 100, unit: 'g', cal: 87, prot: 1.9, carb: 20, fat: 0.1 },
+                { id: 'kb10', cat: 'Karbonhidrat & Tahıl', name: 'Tatlı Patates (Pişmiş)', baseQty: 100, unit: 'g', cal: 90, prot: 2, carb: 20.7, fat: 0.2 },
+                { id: 'kb11', cat: 'Karbonhidrat & Tahıl', name: 'Kinoa (Pişmiş)', baseQty: 100, unit: 'g', cal: 120, prot: 4.4, carb: 21.3, fat: 1.9 },
+                { id: 'kb12', cat: 'Karbonhidrat & Tahıl', name: 'Kırmızı Mercimek (Haşlanmış)', baseQty: 100, unit: 'g', cal: 116, prot: 9, carb: 20, fat: 0.4 },
+                { id: 'kb13', cat: 'Karbonhidrat & Tahıl', name: 'Yeşil Mercimek (Pişmiş)', baseQty: 100, unit: 'g', cal: 116, prot: 9, carb: 20, fat: 0.4 },
+                { id: 'kb14', cat: 'Karbonhidrat & Tahıl', name: 'Haşlanmış Nohut', baseQty: 100, unit: 'g', cal: 164, prot: 8.9, carb: 27.4, fat: 2.6 },
+                { id: 'kb15', cat: 'Karbonhidrat & Tahıl', name: 'Haşlanmış Kuru Fasulye', baseQty: 100, unit: 'g', cal: 127, prot: 8.7, carb: 22.8, fat: 0.5 },
+
+                // Meyve & Sebze (16)
+                { id: 'ms1', cat: 'Meyve & Sebze', name: 'Muz (Orta Boy)', baseQty: 1, unit: 'adet', cal: 105, prot: 1.3, carb: 27, fat: 0.4 },
+                { id: 'ms2', cat: 'Meyve & Sebze', name: 'Elma (Orta Boy)', baseQty: 1, unit: 'adet', cal: 95, prot: 0.5, carb: 25, fat: 0.3 },
+                { id: 'ms3', cat: 'Meyve & Sebze', name: 'Portakal (Orta Boy)', baseQty: 1, unit: 'adet', cal: 62, prot: 1.2, carb: 15.4, fat: 0.2 },
+                { id: 'ms4', cat: 'Meyve & Sebze', name: 'Çilek', baseQty: 100, unit: 'g', cal: 32, prot: 0.7, carb: 7.7, fat: 0.3 },
+                { id: 'ms5', cat: 'Meyve & Sebze', name: 'Yaban Mersini', baseQty: 100, unit: 'g', cal: 57, prot: 0.7, carb: 14.5, fat: 0.3 },
+                { id: 'ms6', cat: 'Meyve & Sebze', name: 'Avokado', baseQty: 100, unit: 'g', cal: 160, prot: 2, carb: 8.5, fat: 14.7 },
+                { id: 'ms7', cat: 'Meyve & Sebze', name: 'Hurma (Kuru)', baseQty: 1, unit: 'adet', cal: 66, prot: 0.4, carb: 18, fat: 0.1 },
+                { id: 'ms8', cat: 'Meyve & Sebze', name: 'Kuru Kayısı', baseQty: 1, unit: 'adet', cal: 17, prot: 0.2, carb: 4.4, fat: 0 },
+                { id: 'ms9', cat: 'Meyve & Sebze', name: 'Brokoli (Haşlanmış)', baseQty: 100, unit: 'g', cal: 35, prot: 2.4, carb: 7.2, fat: 0.4 },
+                { id: 'ms10', cat: 'Meyve & Sebze', name: 'Ispanak (Haşlanmış)', baseQty: 100, unit: 'g', cal: 23, prot: 2.9, carb: 3.6, fat: 0.4 },
+                { id: 'ms11', cat: 'Meyve & Sebze', name: 'Salatalık', baseQty: 100, unit: 'g', cal: 15, prot: 0.7, carb: 3.6, fat: 0.1 },
+                { id: 'ms12', cat: 'Meyve & Sebze', name: 'Domates', baseQty: 100, unit: 'g', cal: 18, prot: 0.9, carb: 3.9, fat: 0.2 },
+                { id: 'ms13', cat: 'Meyve & Sebze', name: 'Yeşil Biber', baseQty: 100, unit: 'g', cal: 20, prot: 0.9, carb: 4.6, fat: 0.2 },
+                { id: 'ms14', cat: 'Meyve & Sebze', name: 'Marul / Yeşillik', baseQty: 100, unit: 'g', cal: 15, prot: 1.4, carb: 2.9, fat: 0.2 },
+                { id: 'ms15', cat: 'Meyve & Sebze', name: 'Kabak (Pişmiş)', baseQty: 100, unit: 'g', cal: 17, prot: 1.2, carb: 3.1, fat: 0.3 },
+                { id: 'ms16', cat: 'Meyve & Sebze', name: 'Mantar (Pişmiş)', baseQty: 100, unit: 'g', cal: 28, prot: 2.2, carb: 5.3, fat: 0.5 },
+
+                // Kuruyemiş & Yağlar (8)
+                { id: 'yg1', cat: 'Kuruyemiş & Yağlar', name: 'Çiğ Badem', baseQty: 30, unit: 'g', cal: 174, prot: 6.4, carb: 6.5, fat: 15 },
+                { id: 'yg2', cat: 'Kuruyemiş & Yağlar', name: 'Ceviz İçi', baseQty: 30, unit: 'g', cal: 196, prot: 4.6, carb: 4.1, fat: 19.6 },
+                { id: 'yg3', cat: 'Kuruyemiş & Yağlar', name: 'Fındık (Kavrulmuş)', baseQty: 30, unit: 'g', cal: 188, prot: 4.5, carb: 5, fat: 18.2 },
+                { id: 'yg4', cat: 'Kuruyemiş & Yağlar', name: 'Yer Fıstığı', baseQty: 30, unit: 'g', cal: 170, prot: 7.7, carb: 4.8, fat: 14.8 },
+                { id: 'yg5', cat: 'Kuruyemiş & Yağlar', name: 'Zeytinyağı (1 YK)', baseQty: 10, unit: 'g', cal: 88, prot: 0, carb: 0, fat: 10 },
+                { id: 'yg6', cat: 'Kuruyemiş & Yağlar', name: 'Tereyağı', baseQty: 10, unit: 'g', cal: 72, prot: 0.1, carb: 0, fat: 8.1 },
+                { id: 'yg7', cat: 'Kuruyemiş & Yağlar', name: 'Chia Tohumu', baseQty: 15, unit: 'g', cal: 73, prot: 2.5, carb: 6.3, fat: 4.6 },
+                { id: 'yg8', cat: 'Kuruyemiş & Yağlar', name: 'Tahin', baseQty: 15, unit: 'g', cal: 90, prot: 2.6, carb: 3.2, fat: 8 },
+
+                // Dışarıda / Fast Food (9)
+                { id: 'ff1', cat: 'Dışarıda / Fast Food', name: 'Tavuk Döner Dürüm', baseQty: 1, unit: 'adet', cal: 580, prot: 34, carb: 62, fat: 21 },
+                { id: 'ff2', cat: 'Dışarıda / Fast Food', name: 'Et Döner Dürüm', baseQty: 1, unit: 'adet', cal: 650, prot: 36, carb: 58, fat: 29 },
+                { id: 'ff3', cat: 'Dışarıda / Fast Food', name: 'Et Döner (Porsiyon)', baseQty: 150, unit: 'g', cal: 375, prot: 33, carb: 4, fat: 25 },
+                { id: 'ff4', cat: 'Dışarıda / Fast Food', name: 'Lahmacun', baseQty: 1, unit: 'adet', cal: 280, prot: 12, carb: 36, fat: 9.5 },
+                { id: 'ff5', cat: 'Dışarıda / Fast Food', name: 'Kıymalı Pide', baseQty: 1, unit: 'porsiyon', cal: 540, prot: 26, carb: 64, fat: 19 },
+                { id: 'ff6', cat: 'Dışarıda / Fast Food', name: 'Hamburger (Tek Köfte)', baseQty: 1, unit: 'adet', cal: 460, prot: 24, carb: 42, fat: 21 },
+                { id: 'ff7', cat: 'Dışarıda / Fast Food', name: 'Çift Köfteli Burger', baseQty: 1, unit: 'adet', cal: 720, prot: 38, carb: 48, fat: 41 },
+                { id: 'ff8', cat: 'Dışarıda / Fast Food', name: 'Mercimek Çorbası (Dışarıda)', baseQty: 1, unit: 'porsiyon', cal: 195, prot: 8.5, carb: 26, fat: 6.5 },
+                { id: 'ff9', cat: 'Dışarıda / Fast Food', name: 'Izgara Tavuk Şiş Dürüm', baseQty: 1, unit: 'adet', cal: 510, prot: 38, carb: 56, fat: 14 }
+            ];
+
+            var CATEGORIES = [
+                'Tümü',
+                'Sporcu & Supplement',
+                'Et & Tavuk & Balık',
+                'Süt Ürünleri',
+                'Karbonhidrat & Tahıl',
+                'Meyve & Sebze',
+                'Kuruyemiş & Yağlar',
+                'Dışarıda / Fast Food',
+                'Favorilerim'
+            ];
+
+            // --- DURUM (STATE) ---
+            var profile = Object.assign({}, DEFAULT_PROFILE, safeGet('mk_profile_v1', {}));
+            var customFoods = safeGet('mk_custom_foods_v1', []);
+            if (!Array.isArray(customFoods)) customFoods = [];
+            var allLogs = safeGet('mk_logs_v1', {});
+            if (typeof allLogs !== 'object' || allLogs === null) allLogs = {};
+            var dayTypes = safeGet('mk_daytypes_v1', {});
+            if (typeof dayTypes !== 'object' || dayTypes === null) dayTypes = {};
+
+            var currentDateStr = getTodayISO();
+            var activeCategory = 'Tümü';
+            var activeMeal = 'kahvalti';
+            var selectedFood = null;
+            var toastTimer = null;
+
+            function getAllFoods() {
+                return customFoods.concat(DEFAULT_FOODS);
+            }
+
+            function getHabitObj(id) {
+                for (var i = 0; i < EATING_HABITS.length; i++) {
+                    if (EATING_HABITS[i].id === id) return EATING_HABITS[i];
+                }
+                return EATING_HABITS[1];
+            }
+
+            function getMealObj(id) {
+                for (var i = 0; i < MEALS.length; i++) {
+                    if (MEALS[i].id === id) return MEALS[i];
+                }
+                return MEALS[3];
+            }
+
+            // --- HESAPLAMA MOTORU (MİFFLİN-ST JEOR) ---
+            function calculateTargets() {
+                var w = Number(profile.weight) || 85;
+                var tw = Number(profile.targetWeight) || w;
+                var h = Number(profile.height) || 180;
+                var a = Number(profile.age) || 24;
+                var act = Number(profile.activity) || 1.55;
+                var rate = Number(profile.rate) || 0.5;
+                var habit = getHabitObj(profile.habit);
+
+                var bmr = (10 * w) + (6.25 * h) - (5 * a) + (profile.gender === 'female' ? -161 : 5);
+                bmr = Math.max(1000, Math.round(bmr));
+                var tdee = Math.round(bmr * act);
+
+                var diff = tw - w;
+                var absDiff = Math.abs(diff);
+                var dailyDelta = Math.round((rate * 7700) / 7);
+                var mode = 'Koruma';
+                var targetCal = tdee;
+                var weeks = 0;
+                var etaDateStr = '';
+
+                if (absDiff < 0.2) {
+                    mode = 'Koruma';
+                    targetCal = tdee;
+                } else if (diff < 0) {
+                    mode = 'Kilo Verme (-' + dailyDelta + ' kcal)';
+                    targetCal = Math.max(1200, tdee - dailyDelta);
+                    weeks = Math.ceil(absDiff / rate);
+                } else {
+                    mode = 'Kilo Alma (+' + dailyDelta + ' kcal)';
+                    targetCal = tdee + dailyDelta;
+                    weeks = Math.ceil(absDiff / rate);
+                }
+
+                if (weeks > 0) {
+                    var eta = new Date();
+                    eta.setDate(eta.getDate() + (weeks * 7));
+                    etaDateStr = eta.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+                }
+
+                var targetProt = Math.round((targetCal * habit.protRatio) / 4);
+                var targetFat = Math.round((targetCal * habit.fatRatio) / 9);
+                var remCal = Math.max(0, targetCal - (targetProt * 4) - (targetFat * 9));
+                var targetCarb = Math.round(remCal / 4);
+
+                return {
+                    bmr: bmr,
+                    tdee: tdee,
+                    targetCal: targetCal,
+                    targetProt: targetProt,
+                    targetCarb: targetCarb,
+                    targetFat: targetFat,
+                    mode: mode,
+                    absDiff: absDiff,
+                    weeks: weeks,
+                    etaDateStr: etaDateStr,
+                    habit: habit
+                };
+            }
+
+            // --- SEKME & NAVİGASYON ---
+            function renderMealSelector() {
+                var wrap = document.getElementById('add-meal-selector');
+                if (!wrap) return;
+                wrap.innerHTML = MEALS.map(function (m) {
+                    var cls = m.id === activeMeal ? 'meal-pill active' : 'meal-pill';
+                    return '<button type="button" class="' + cls + '" onclick="selectMeal(\'' + m.id + '\')">' + escapeHtml(m.short) + '</button>';
+                }).join('');
+            }
+
+            window.selectMeal = function (mealId) {
+                activeMeal = mealId;
+                renderMealSelector();
+            };
+
+            window.openAddForMeal = function (mealId) {
+                activeMeal = mealId;
+                renderMealSelector();
+                window.switchTab('add');
+            };
+
+            window.switchTab = function (tab) {
+                ['dashboard', 'add', 'profile'].forEach(function (t) {
+                    var sec = document.getElementById('tab-' + t);
+                    var desk = document.getElementById('nav-desk-' + t);
+                    var mob = document.getElementById('nav-mob-' + t);
+                    if (sec) sec.classList.toggle('hidden', t !== tab);
+                    if (desk) desk.classList.toggle('active', t === tab);
+                    if (mob) mob.classList.toggle('active', t === tab);
+                });
+                if (tab === 'dashboard') renderDashboard();
+                if (tab === 'add') {
+                    renderMealSelector();
+                    window.renderQuickFoods();
+                }
+                if (tab === 'profile') renderProfileUI();
+            };
+
+            window.switchAddMode = function (mode) {
+                document.getElementById('add-mode-quick').classList.toggle('hidden', mode !== 'quick');
+                document.getElementById('add-mode-manual').classList.toggle('hidden', mode !== 'manual');
+                document.getElementById('btn-mode-quick').classList.toggle('active', mode === 'quick');
+                document.getElementById('btn-mode-manual').classList.toggle('active', mode === 'manual');
+            };
+
+            window.changeDate = function (delta) {
+                var p = currentDateStr.split('-');
+                var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+                d.setDate(d.getDate() + delta);
+                currentDateStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                renderDashboard();
+            };
+
+            window.goToToday = function () {
+                currentDateStr = getTodayISO();
+                renderDashboard();
+            };
+
+            window.toggleDayType = function () {
+                dayTypes[currentDateStr] = (dayTypes[currentDateStr] || 'training') === 'training' ? 'rest' : 'training';
+                safeSet('mk_daytypes_v1', dayTypes);
+                renderDashboard();
+            };
+
+            // --- PROFİL & ALIŞKANLIK ---
+            function populateProfileInputs() {
+                document.getElementById('prof-height').value = profile.height;
+                document.getElementById('prof-weight').value = profile.weight;
+                document.getElementById('prof-target-weight').value = profile.targetWeight;
+                document.getElementById('prof-age').value = profile.age;
+                document.getElementById('prof-gender').value = profile.gender;
+                document.getElementById('prof-activity').value = String(profile.activity);
+                document.getElementById('prof-rate').value = String(profile.rate);
+            }
+
+            window.selectHabit = function (id) {
+                profile.habit = id;
+                safeSet('mk_profile_v1', profile);
+                renderProfileUI();
+                renderDashboard();
+                showToast('Yeme alışkanlığı güncellendi');
+            };
+
+            window.updateProfileLive = function () {
+                profile.height = parseFloat(document.getElementById('prof-height').value) || 180;
+                profile.weight = parseFloat(document.getElementById('prof-weight').value) || 85;
+                profile.targetWeight = parseFloat(document.getElementById('prof-target-weight').value) || profile.weight;
+                profile.age = parseFloat(document.getElementById('prof-age').value) || 24;
+                profile.gender = document.getElementById('prof-gender').value;
+                profile.activity = parseFloat(document.getElementById('prof-activity').value) || 1.55;
+                profile.rate = parseFloat(document.getElementById('prof-rate').value) || 0.5;
+                safeSet('mk_profile_v1', profile);
+                renderProfileUI();
+                renderDashboard();
+            };
+
+            window.saveProfileButton = function () {
+                window.updateProfileLive();
+                showToast('Profil ve hedefler kaydedildi');
+                window.switchTab('dashboard');
+            };
+
+            function renderProfileUI() {
+                var grid = document.getElementById('habit-grid');
+                if (grid) {
+                    grid.innerHTML = EATING_HABITS.map(function (h) {
+                        var cls = h.id === profile.habit ? 'habit-card active' : 'habit-card';
+                        return (
+                            '<button type="button" class="' + cls + '" onclick="selectHabit(\'' + h.id + '\')">' +
+                                '<div class="habit-title">' + escapeHtml(h.name) + '</div>' +
+                                '<div class="habit-desc">' + escapeHtml(h.desc) + '</div>' +
+                            '</button>'
+                        );
+                    }).join('');
+                }
+
+                var t = calculateTargets();
+                document.getElementById('calc-bmr').textContent = t.bmr;
+                document.getElementById('calc-tdee').textContent = t.tdee;
+                document.getElementById('calc-mode-label').textContent = t.mode;
+                document.getElementById('calc-target-cal').textContent = t.targetCal;
+                document.getElementById('calc-target-prot').textContent = t.targetProt + 'g';
+                document.getElementById('calc-target-carb').textContent = t.targetCarb + 'g';
+                document.getElementById('calc-target-fat').textContent = t.targetFat + 'g';
+
+                var etaText = document.getElementById('calc-eta-text');
+                var etaDate = document.getElementById('calc-eta-date');
+                if (t.weeks > 0) {
+                    etaText.textContent = 'Hedefe kalan: ' + t.absDiff.toFixed(1) + ' kg · Tahmini süre: ' + t.weeks + ' hafta';
+                    etaDate.textContent = 'Tahmini: ' + t.etaDateStr;
+                } else {
+                    etaText.textContent = 'Tebrikler, hedef kilondasın! Koruma modundasın.';
+                    etaDate.textContent = '';
+                }
+            }
+
+            // --- DASHBOARD ---
+            function renderDashboard() {
+                var t = calculateTargets();
+                document.getElementById('date-display').textContent = formatDateLabel(currentDateStr);
+                document.getElementById('dash-habit-badge').textContent = t.habit.short;
+                document.getElementById('dash-goal-badge').textContent = t.weeks > 0
+                    ? ('Hedefe kalan: ' + t.absDiff.toFixed(1) + ' kg · ' + t.weeks + ' hafta')
+                    : 'Hedef kiloda (Koruma)';
+
+                var isTraining = (dayTypes[currentDateStr] || 'training') === 'training';
+                var dayBtn = document.getElementById('btn-day-type');
+                dayBtn.className = isTraining ? 'day-type-btn' : 'day-type-btn rest';
+                dayBtn.innerHTML = '<span class="dot"></span><span>' + (isTraining ? 'Antrenman Günü' : 'Dinlenme Günü') + '</span>';
+
+                var logs = Array.isArray(allLogs[currentDateStr]) ? allLogs[currentDateStr] : [];
+                var totals = logs.reduce(function (acc, item) {
+                    acc.cal += Number(item.cal) || 0;
+                    acc.prot += Number(item.prot) || 0;
+                    acc.carb += Number(item.carb) || 0;
+                    acc.fat += Number(item.fat) || 0;
+                    return acc;
+                }, { cal: 0, prot: 0, carb: 0, fat: 0 });
+
+                var calCons = Math.round(totals.cal);
+                var calRem = t.targetCal - calCons;
+                var calPct = Math.min(100, Math.round((calCons / t.targetCal) * 100));
+
+                document.getElementById('cal-consumed').textContent = calCons;
+                document.getElementById('cal-target').textContent = t.targetCal;
+
+                var calBar = document.getElementById('cal-bar');
+                var remEl = document.getElementById('cal-remaining');
+                calBar.style.width = calPct + '%';
+                if (calRem >= 0) {
+                    remEl.className = 'cal-rem-val';
+                    remEl.innerHTML = calRem + ' <span>kcal</span>';
+                    calBar.className = 'bar-fill';
+                } else {
+                    remEl.className = 'cal-rem-val over';
+                    remEl.innerHTML = '+' + Math.abs(calRem) + ' <span>aşım</span>';
+                    calBar.className = 'bar-fill over';
+                }
+
+                function setMacro(prefix, val, target) {
+                    var v = Math.round(val);
+                    var pct = target > 0 ? Math.round((v / target) * 100) : 0;
+                    var rem = target - v;
+                    document.getElementById(prefix + '-consumed').textContent = v;
+                    document.getElementById(prefix + '-target').textContent = target;
+                    document.getElementById(prefix + '-pct').textContent = pct + '%';
+                    document.getElementById(prefix + '-bar').style.width = Math.min(100, pct) + '%';
+                    document.getElementById(prefix + '-rem').textContent = rem >= 0 ? (rem + 'g kaldı') : ('+' + Math.abs(rem) + 'g aşım');
+                }
+
+                setMacro('prot', totals.prot, t.targetProt);
+                setMacro('carb', totals.carb, t.targetCarb);
+                setMacro('fat', totals.fat, t.targetFat);
+
+                document.getElementById('log-count').textContent = logs.length;
+                document.getElementById('btn-reset-day').classList.toggle('hidden', logs.length === 0);
+
+                var listEl = document.getElementById('meal-log-list');
+                listEl.innerHTML = MEALS.map(function (meal) {
+                    var mealLogs = logs.filter(function (item) {
+                        var m = item.meal || 'atistirmalik';
+                        return m === meal.id;
+                    });
+                    var subCal = Math.round(mealLogs.reduce(function (s, i) { return s + (Number(i.cal) || 0); }, 0));
+                    var subProt = Math.round(mealLogs.reduce(function (s, i) { return s + (Number(i.prot) || 0); }, 0));
+
+                    var bodyHtml = mealLogs.length === 0
+                        ? '<div class="meal-empty">Henüz ' + escapeHtml(meal.name.toLocaleLowerCase('tr-TR')) + ' eklenmedi.</div>'
+                        : mealLogs.slice().reverse().map(function (item) {
+                            return (
+                                '<div class="log-item">' +
+                                    '<div class="log-info">' +
+                                        '<div class="log-name">' + escapeHtml(item.name) + '</div>' +
+                                        '<div class="log-meta">' + escapeHtml(item.qtyLabel) + ' • ' + escapeHtml(item.time || '') + '</div>' +
+                                        '<div class="log-macros">' +
+                                            '<span class="text-emerald">P: ' + Number(item.prot).toFixed(1) + 'g</span>' +
+                                            '<span class="text-sky">K: ' + Number(item.carb).toFixed(1) + 'g</span>' +
+                                            '<span class="text-amber">Y: ' + Number(item.fat).toFixed(1) + 'g</span>' +
+                                        '</div>' +
+                                    '</div>' +
+                                    '<div class="log-right">' +
+                                        '<div class="log-cal"><strong>' + Math.round(item.cal) + '</strong><span>kcal</span></div>' +
+                                        '<button type="button" class="btn-del" onclick="deleteLogItem(\'' + escapeHtml(item.id) + '\')" title="Sil">✕</button>' +
+                                    '</div>' +
+                                '</div>'
+                            );
+                        }).join('');
+
+                    return (
+                        '<div class="meal-card">' +
+                            '<div class="meal-card-head">' +
+                                '<div class="meal-card-left">' +
+                                    '<div class="meal-icon ' + meal.iconClass + '">' + meal.svg + '</div>' +
+                                    '<div>' +
+                                        '<div class="meal-card-title">' + escapeHtml(meal.name) + '</div>' +
+                                        '<div class="meal-card-sub">' + subCal + ' kcal • ' + subProt + 'g protein</div>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<button type="button" class="meal-add-btn" onclick="openAddForMeal(\'' + meal.id + '\')">+ Ekle</button>' +
+                            '</div>' +
+                            '<div class="meal-card-body">' + bodyHtml + '</div>' +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            // --- BESİN VERİTABANI ---
+            window.selectCategory = function (cat) {
+                activeCategory = cat;
+                window.renderQuickFoods();
+            };
+
+            window.clearFoodSearch = function () {
+                document.getElementById('food-search-input').value = '';
+                window.renderQuickFoods();
+            };
+
+            function renderCategoryTabs() {
+                document.getElementById('food-category-tabs').innerHTML = CATEGORIES.map(function (cat) {
+                    var cls = cat === activeCategory ? 'cat-chip active' : 'cat-chip';
+                    return '<button type="button" class="' + cls + '" onclick="selectCategory(\'' + escapeHtml(cat) + '\')">' + escapeHtml(cat) + '</button>';
+                }).join('');
+            }
+
+            window.renderQuickFoods = function () {
+                renderCategoryTabs();
+                var input = document.getElementById('food-search-input');
+                var q = (input ? input.value : '').trim().toLocaleLowerCase('tr-TR');
+                document.getElementById('btn-clear-search').classList.toggle('hidden', q.length === 0);
+
+                var filtered = getAllFoods().filter(function (f) {
+                    var catOk = activeCategory === 'Tümü' || f.cat === activeCategory;
+                    var qOk = !q ||
+                        f.name.toLocaleLowerCase('tr-TR').includes(q) ||
+                        (f.cat && f.cat.toLocaleLowerCase('tr-TR').includes(q));
+                    return catOk && qOk;
+                });
+
+                document.getElementById('food-result-count').textContent = filtered.length + ' besin listeleniyor';
+                var grid = document.getElementById('quick-food-grid');
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Aradığın besin bulunamadı.<br><button type="button" class="text-emerald" style="font-weight:800; margin-top:8px;" onclick="openModal(\'modal-custom-food\')">+ Özel Besin Ekle ve Favorilere Kaydet</button></div>';
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(function (f) {
+                    return (
+                        '<button type="button" class="food-card" onclick="openQtyModal(\'' + escapeHtml(f.id) + '\')">' +
+                            '<div class="food-card-top">' +
+                                '<div style="min-width:0;">' +
+                                    '<span class="food-cat">' + escapeHtml(f.cat) + '</span>' +
+                                    '<div class="food-name">' + escapeHtml(f.name) + '</div>' +
+                                    '<div class="food-base">' + f.baseQty + ' ' + escapeHtml(f.unit) + ' başına</div>' +
+                                '</div>' +
+                                '<span class="food-cal-badge">' + f.cal + ' kcal</span>' +
+                            '</div>' +
+                            '<div class="food-macros">' +
+                                '<span class="text-emerald">P: ' + f.prot + 'g</span>' +
+                                '<span class="text-sky">K: ' + f.carb + 'g</span>' +
+                                '<span class="text-amber">Y: ' + f.fat + 'g</span>' +
+                            '</div>' +
+                        '</button>'
+                    );
+                }).join('');
+            };
+
+            // --- MODALLAR ---
+            window.openModal = function (id) {
+                var el = document.getElementById(id);
+                if (el) el.classList.remove('hidden');
+            };
+
+            window.closeModal = function (id) {
+                var el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            };
+
+            window.openQtyModal = function (foodId) {
+                var foods = getAllFoods();
+                selectedFood = null;
+                for (var i = 0; i < foods.length; i++) {
+                    if (foods[i].id === foodId) {
+                        selectedFood = foods[i];
+                        break;
+                    }
+                }
+                if (!selectedFood) return;
+
+                document.getElementById('modal-qty-name').textContent = selectedFood.name;
+                document.getElementById('modal-qty-unit-info').textContent = selectedFood.baseQty + ' ' + selectedFood.unit + ' = ' + selectedFood.cal + ' kcal';
+                document.getElementById('modal-qty-unit-label').textContent = selectedFood.unit;
+                document.getElementById('modal-qty-input').value = selectedFood.baseQty;
+
+                var presets = (selectedFood.unit === 'g' || selectedFood.unit === 'ml')
+                    ? [30, 50, 100, 150, 200]
+                    : [1, 2, 3, 4];
+
+                document.getElementById('modal-qty-presets').innerHTML = presets.map(function (v) {
+                    return '<button type="button" class="preset-btn" onclick="setQtyInput(' + v + ')">' + v + ' ' + escapeHtml(selectedFood.unit) + '</button>';
+                }).join('');
+
+                window.updateQtyPreview();
+                window.openModal('modal-qty');
+            };
+
+            window.setQtyInput = function (val) {
+                document.getElementById('modal-qty-input').value = val;
+                window.updateQtyPreview();
+            };
+
+            window.updateQtyPreview = function () {
+                if (!selectedFood) return;
+                var qty = parseFloat(document.getElementById('modal-qty-input').value) || 0;
+                var r = qty / selectedFood.baseQty;
+                document.getElementById('prev-cal').textContent = Math.round(selectedFood.cal * r);
+                document.getElementById('prev-prot').textContent = (selectedFood.prot * r).toFixed(1) + 'g';
+                document.getElementById('prev-carb').textContent = (selectedFood.carb * r).toFixed(1) + 'g';
+                document.getElementById('prev-fat').textContent = (selectedFood.fat * r).toFixed(1) + 'g';
+            };
+
+            window.confirmAddQuickFood = function () {
+                if (!selectedFood) return;
+                var qty = parseFloat(document.getElementById('modal-qty-input').value);
+                if (!qty || qty <= 0) return;
+                var r = qty / selectedFood.baseQty;
+                addLogEntry({
+                    name: selectedFood.name,
+                    qtyLabel: qty + ' ' + selectedFood.unit,
+                    cal: selectedFood.cal * r,
+                    prot: selectedFood.prot * r,
+                    carb: selectedFood.carb * r,
+                    fat: selectedFood.fat * r
+                });
+                window.closeModal('modal-qty');
+                window.switchTab('dashboard');
+                showToast(selectedFood.name + ' → ' + getMealObj(activeMeal).name);
+            };
+
+            window.handleManualSubmit = function (e) {
+                e.preventDefault();
+                var name = document.getElementById('man-name').value.trim() || 'Hızlı Öğün';
+                var cal = parseFloat(document.getElementById('man-cal').value) || 0;
+                var prot = parseFloat(document.getElementById('man-prot').value) || 0;
+                var carb = parseFloat(document.getElementById('man-carb').value) || 0;
+                var fat = parseFloat(document.getElementById('man-fat').value) || 0;
+                addLogEntry({ name: name, qtyLabel: 'Kaba giriş', cal: cal, prot: prot, carb: carb, fat: fat });
+                e.target.reset();
+                window.switchTab('dashboard');
+                showToast(name + ' → ' + getMealObj(activeMeal).name);
+            };
+
+            window.handleAddCustomFood = function (e) {
+                e.preventDefault();
+                var newFood = {
+                    id: 'cf_' + Date.now(),
+                    cat: 'Favorilerim',
+                    name: document.getElementById('cf-name').value.trim(),
+                    baseQty: parseFloat(document.getElementById('cf-base').value) || 100,
+                    unit: document.getElementById('cf-unit').value,
+                    cal: parseFloat(document.getElementById('cf-cal').value) || 0,
+                    prot: parseFloat(document.getElementById('cf-prot').value) || 0,
+                    carb: parseFloat(document.getElementById('cf-carb').value) || 0,
+                    fat: parseFloat(document.getElementById('cf-fat').value) || 0
+                };
+                customFoods.unshift(newFood);
+                safeSet('mk_custom_foods_v1', customFoods);
+                activeCategory = 'Favorilerim';
+                e.target.reset();
+                window.closeModal('modal-custom-food');
+                window.renderQuickFoods();
+                showToast('Favorilerime kaydedildi');
+            };
+
+            function addLogEntry(entry) {
+                if (!Array.isArray(allLogs[currentDateStr])) allLogs[currentDateStr] = [];
+                var now = new Date();
+                var time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                allLogs[currentDateStr].push({
+                    id: 'l_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    meal: activeMeal,
+                    name: entry.name,
+                    qtyLabel: entry.qtyLabel,
+                    cal: entry.cal,
+                    prot: entry.prot,
+                    carb: entry.carb,
+                    fat: entry.fat,
+                    time: time
+                });
+                safeSet('mk_logs_v1', allLogs);
+            }
+
+            window.deleteLogItem = function (id) {
+                if (!Array.isArray(allLogs[currentDateStr])) return;
+                allLogs[currentDateStr] = allLogs[currentDateStr].filter(function (i) { return i.id !== id; });
+                safeSet('mk_logs_v1', allLogs);
+                renderDashboard();
+                showToast('Kayıt silindi');
+            };
+
+            window.confirmResetDay = function () {
+                allLogs[currentDateStr] = [];
+                safeSet('mk_logs_v1', allLogs);
+                window.closeModal('modal-reset');
+                renderDashboard();
+                showToast('Gün sıfırlandı');
+            };
+
+            function showToast(msg) {
+                var t = document.getElementById('toast');
+                document.getElementById('toast-msg').textContent = msg;
+                t.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+            }
+
+            // --- BAŞLAT ---
+            populateProfileInputs();
+            renderProfileUI();
+            renderMealSelector();
+            renderDashboard();
+            window.renderQuickFoods();
+        })();
+    </script>
+</body>
+</html>
