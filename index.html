@@ -1231,6 +1231,29 @@
             </button>
 
             <div class="card stack" style="gap:10px;">
+                <h2 class="section-title">Su Takibi</h2>
+                <div id="water-summary" style="font-weight:800;"></div>
+                <div class="bar-track-sm" style="background:var(--bg-input);"><div id="water-bar" class="bar-fill sky" style="width:0%;"></div></div>
+                <div class="preset-row">
+                    <button type="button" class="preset-btn" onclick="addWater(250)">+250 ml</button>
+                    <button type="button" class="preset-btn" onclick="addWater(500)">+500 ml</button>
+                    <button type="button" class="preset-btn" onclick="addWater(-250)">−250 ml</button>
+                </div>
+            </div>
+
+            <div class="card stack" style="gap:10px;">
+                <div class="section-head">
+                    <h2 class="section-title">Grafikler</h2>
+                    <div class="preset-row">
+                        <button type="button" id="range-7" class="preset-btn" onclick="setRange(7)">Haftalık</button>
+                        <button type="button" id="range-30" class="preset-btn" onclick="setRange(30)">Aylık</button>
+                    </div>
+                </div>
+                <div id="chart-cal"></div>
+                <div id="chart-weight"></div>
+            </div>
+
+            <div class="card stack" style="gap:10px;">
                 <h2 class="section-title">Kilo Takibi</h2>
                 <div class="form-grid-2">
                     <input type="number" id="weight-input" class="input" step="0.1" min="30" max="250" placeholder="Seçili günün kilosu (kg)">
@@ -1286,6 +1309,7 @@
                     <button type="button" id="btn-clear-search" class="search-clear hidden" onclick="clearFoodSearch()">✕</button>
                 </div>
 
+                <div id="templates" class="preset-row"></div>
                 <div id="recent-foods" class="preset-row"></div>
 
                 <div id="food-category-tabs" class="cat-scroll"></div>
@@ -2109,6 +2133,7 @@
                 dayBtn.className = dayType === 'training' ? 'day-type-btn' : 'day-type-btn rest';
                 dayBtn.innerHTML = '<span class="dot"></span><span>' + ({ normal: 'Normal Gün', training: 'Antrenman +150', rest: 'Dinlenme −150' })[dayType] + '</span>';
                 renderExtras();
+                renderWaterAndCharts();
 
                 var logs = Array.isArray(allLogs[currentDateStr]) ? allLogs[currentDateStr] : [];
                 var totals = logs.reduce(function (acc, item) {
@@ -2200,7 +2225,11 @@
                                 '</div>' +
                                 '<button type="button" class="meal-add-btn" onclick="openAddForMeal(\'' + meal.id + '\')">+ Ekle</button>' +
                             '</div>' +
-                            '<div class="meal-card-body">' + bodyHtml + '</div>' +
+                            '<div class="meal-card-body">' + bodyHtml +
+                                (mealLogs.length
+                                    ? '<button type="button" class="preset-btn" onclick="saveTemplate(\'' + meal.id + '\')">☆ Şablon olarak kaydet</button>'
+                                    : (previousMeal(meal.id).length ? '<button type="button" class="preset-btn" onclick="copyPrevious(\'' + meal.id + '\')">↻ Önceki günden kopyala</button>' : '')) +
+                            '</div>' +
                         '</div>'
                     );
                 }).join('');
@@ -2227,6 +2256,7 @@
             window.renderQuickFoods = function () {
                 renderCategoryTabs();
                 renderRecent();
+                renderTemplates();
                 var input = document.getElementById('food-search-input');
                 var q = (input ? input.value : '').trim().toLocaleLowerCase('tr-TR');
                 document.getElementById('btn-clear-search').classList.toggle('hidden', q.length === 0);
@@ -2477,7 +2507,7 @@
             };
 
             window.exportData = function () {
-                var data = { app: 'makrokoc', profile: profile, foods: customFoods, logs: allLogs, dayTypes: dayTypes, weights: weights };
+                var data = { app: 'makrokoc', profile: profile, foods: customFoods, logs: allLogs, dayTypes: dayTypes, weights: weights, water: water, templates: templates };
                 var a = document.createElement('a');
                 a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
                 a.download = 'makrokoc-yedek-' + getTodayISO() + '.json';
@@ -2498,6 +2528,8 @@
                         safeSet('mk_logs_v1', d.logs);
                         safeSet('mk_daytypes_v1', d.dayTypes || {});
                         safeSet('mk_weights_v1', d.weights || {});
+                        safeSet('mk_water_v1', d.water || {});
+                        safeSet('mk_templates_v1', d.templates || []);
                         location.reload();
                     } catch (err) {
                         alert('Bu dosya geçerli bir MakroKoç yedeği değil.');
@@ -2659,6 +2691,132 @@
                 }
                 btn.disabled = false;
             };
+
+            // --- SU, ŞABLON, GRAFİK ---
+            var water = safeGet('mk_water_v1', {}) || {};
+            var templates = safeGet('mk_templates_v1', []);
+            if (!Array.isArray(templates)) templates = [];
+            var range = 7;
+
+            function shiftISO(iso, delta) {
+                var p = iso.split('-');
+                var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta);
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            }
+
+            window.addWater = function (ml) {
+                water[currentDateStr] = Math.max(0, (Number(water[currentDateStr]) || 0) + ml);
+                safeSet('mk_water_v1', water);
+                renderWaterAndCharts();
+            };
+
+            function previousMeal(mealId) {
+                return (allLogs[shiftISO(currentDateStr, -1)] || []).filter(function (i) { return i.meal === mealId; });
+            }
+
+            function addItems(items, mealId) {
+                var keep = activeMeal;
+                activeMeal = mealId;
+                items.forEach(addLogEntry);
+                activeMeal = keep;
+            }
+
+            window.copyPrevious = function (mealId) {
+                addItems(previousMeal(mealId), mealId);
+                renderDashboard();
+                showToast('Önceki günün öğünü eklendi');
+            };
+
+            window.saveTemplate = function (mealId) {
+                var items = (allLogs[currentDateStr] || []).filter(function (i) { return i.meal === mealId; });
+                var name = (prompt('Şablonun adı:', getMealObj(mealId).name) || '').trim();
+                if (!name || !items.length) return;
+                templates.push({ name: name, items: items.map(function (i) {
+                    return { foodId: i.foodId, name: i.name, qtyLabel: i.qtyLabel, cal: i.cal, prot: i.prot, carb: i.carb, fat: i.fat };
+                }) });
+                safeSet('mk_templates_v1', templates);
+                showToast('Şablon kaydedildi: Besin Ekle sekmesinde');
+            };
+
+            function renderTemplates() {
+                document.getElementById('templates').innerHTML = templates.map(function (t, n) {
+                    var cal = Math.round(t.items.reduce(function (s, i) { return s + (Number(i.cal) || 0); }, 0));
+                    return '<button type="button" class="preset-btn" onclick="useTemplate(' + n + ')">★ ' + escapeHtml(t.name) + ' · ' + cal + ' kcal</button>' +
+                        '<button type="button" class="preset-btn" title="Şablonu sil" onclick="deleteTemplate(' + n + ')">✕</button>';
+                }).join('');
+            }
+
+            window.useTemplate = function (n) {
+                addItems(templates[n].items, activeMeal);
+                window.switchTab('dashboard');
+                showToast(templates[n].name + ' → ' + getMealObj(activeMeal).name);
+            };
+
+            window.deleteTemplate = function (n) {
+                if (!confirm('Şablon silinsin mi?')) return;
+                templates.splice(n, 1);
+                safeSet('mk_templates_v1', templates);
+                renderTemplates();
+            };
+
+            window.setRange = function (n) { range = n; renderWaterAndCharts(); };
+
+            // Tek serili grafik: çubuk (kalori) veya çizgi (kilo). Dokununca değer görünür.
+            function drawChart(id, title, unit, days, values, color, asLine, target) {
+                var box = document.getElementById(id);
+                var have = values.filter(function (v) { return v !== null; });
+                var head = '<div class="eyebrow">' + title + '</div>';
+                if (!have.length) { box.innerHTML = head + '<div class="macro-rem">Bu aralıkta kayıt yok.</div>'; return; }
+                var min = asLine ? Math.floor(Math.min.apply(null, have) - 1) : 0;
+                var max = asLine ? Math.ceil(Math.max.apply(null, have) + 1) : Math.max.apply(null, have.concat(target || 0)) * 1.1;
+                var W = 320, H = 120, L = 34, step = (W - L) / days.length;
+                function y(v) { return 8 + (H - 16) * (1 - (v - min) / (max - min)); }
+                function label(n) { return formatDateLabel(days[n]) + ': ' + values[n] + ' ' + unit; }
+                var svg = [min, max].map(function (v) {
+                    return '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#334155"/>' +
+                        '<text x="0" y="' + (y(v) + 3) + '" fill="#94a3b8" font-size="9">' + Math.round(v) + '</text>';
+                }).join('');
+                if (target) svg += '<line x1="' + L + '" x2="' + W + '" y1="' + y(target) + '" y2="' + y(target) + '" stroke="#f1f5f9" stroke-dasharray="4 3"/>';
+                var points = [];
+                values.forEach(function (v, n) {
+                    if (v === null) return;
+                    var x = L + n * step + step / 2;
+                    if (asLine) {
+                        points.push(x + ',' + y(v));
+                        svg += '<circle cx="' + x + '" cy="' + y(v) + '" r="4" fill="' + color + '"/>';
+                    } else {
+                        svg += '<rect x="' + (x - step * 0.35) + '" y="' + y(v) + '" width="' + (step * 0.7) + '" height="' + (y(0) - y(v)) + '" rx="2" fill="' + color + '"/>';
+                    }
+                });
+                if (points.length > 1) svg += '<polyline points="' + points.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2"/>';
+                values.forEach(function (v, n) {
+                    if (v !== null) svg += '<rect data-n="' + n + '" x="' + (L + n * step) + '" y="0" width="' + step + '" height="' + H + '" fill="transparent"><title>' + label(n) + '</title></rect>';
+                });
+                var avg = have.reduce(function (a, b) { return a + b; }, 0) / have.length;
+                var summary = 'Ortalama ' + (asLine ? avg.toFixed(1) : Math.round(avg)) + ' ' + unit + ' (' + have.length + ' gün)' + (target ? ' · kesik çizgi: hedef ' + target : '');
+                box.innerHTML = head + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + title + '">' + svg + '</svg>' +
+                    '<div class="macro-rem">' + summary + '</div>';
+                box.querySelector('svg').onclick = function (e) {
+                    var n = e.target.getAttribute('data-n');
+                    if (n !== null) box.lastElementChild.textContent = label(Number(n));
+                };
+            }
+
+            function renderWaterAndCharts() {
+                var goal = Math.round(profile.weight * 35 / 250) * 250;
+                var ml = Number(water[currentDateStr]) || 0;
+                document.getElementById('water-summary').textContent = ml + ' / ' + goal + ' ml';
+                document.getElementById('water-bar').style.width = Math.min(100, ml / goal * 100) + '%';
+                var days = [];
+                for (var k = range - 1; k >= 0; k--) days.push(shiftISO(currentDateStr, -k));
+                document.getElementById('range-7').style.borderColor = range === 7 ? 'var(--emerald)' : '';
+                document.getElementById('range-30').style.borderColor = range === 30 ? 'var(--emerald)' : '';
+                drawChart('chart-cal', 'Kalori', 'kcal', days, days.map(function (d) {
+                    var l = allLogs[d] || [];
+                    return l.length ? Math.round(l.reduce(function (s, i) { return s + (Number(i.cal) || 0); }, 0)) : null;
+                }), '#10b981', false, calculateTargets().targetCal);
+                drawChart('chart-weight', 'Kilo', 'kg', days, days.map(function (d) { return weights[d] ? Number(weights[d]) : null; }), '#38bdf8', true);
+            }
 
             // --- BAŞLAT ---
             populateProfileInputs();
