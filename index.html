@@ -1680,7 +1680,7 @@
                 }
             ];
 
-            // --- 88 BESİNLİK VERİTABANI (USDA FoodData Central & TürKomp Referanslı) ---
+            // --- BESİN VERİTABANI (değerler yaklaşıktır) ---
             var DEFAULT_FOODS = [
                 // Sporcu & Supplement (14)
                 { id: 'sp1', cat: 'Sporcu & Supplement', name: 'Whey Protein Tozu', baseQty: 30, unit: 'g', cal: 120, prot: 24, carb: 2, fat: 1.5 },
@@ -1782,7 +1782,49 @@
                 { id: 'ff6', cat: 'Dışarıda / Fast Food', name: 'Hamburger (Tek Köfte)', baseQty: 1, unit: 'adet', cal: 460, prot: 24, carb: 42, fat: 21 },
                 { id: 'ff7', cat: 'Dışarıda / Fast Food', name: 'Çift Köfteli Burger', baseQty: 1, unit: 'adet', cal: 720, prot: 38, carb: 48, fat: 41 },
                 { id: 'ff8', cat: 'Dışarıda / Fast Food', name: 'Mercimek Çorbası (Dışarıda)', baseQty: 1, unit: 'porsiyon', cal: 195, prot: 8.5, carb: 26, fat: 6.5 },
-                { id: 'ff9', cat: 'Dışarıda / Fast Food', name: 'Izgara Tavuk Şiş Dürüm', baseQty: 1, unit: 'adet', cal: 510, prot: 38, carb: 56, fat: 14 }
+                { id: 'ff9', cat: 'Dışarıda / Fast Food', name: 'Izgara Tavuk Şiş Dürüm', baseQty: 1, unit: 'adet', cal: 510, prot: 38, carb: 56, fat: 14 },
+                { id: 'tr1', cat: 'Kahvaltılık', name: 'Beyaz Ekmek', baseQty: 1, unit: 'dilim', cal: 66, prot: 2, carb: 12.5, fat: 0.8 },
+                { id: 'tr2', cat: 'Kahvaltılık', name: 'Simit', baseQty: 1, unit: 'adet', cal: 320, prot: 10, carb: 58, fat: 6 },
+                { id: 'tr3', cat: 'Kahvaltılık', name: 'Poğaça (Peynirli)', baseQty: 1, unit: 'adet', cal: 300, prot: 8, carb: 32, fat: 16 },
+                { id: 'tr4', cat: 'Kahvaltılık', name: 'Börek (Peynirli)', baseQty: 100, unit: 'g', cal: 310, prot: 9, carb: 28, fat: 18 },
+                { id: 'tr5', cat: 'Kahvaltılık', name: 'Menemen', baseQty: 1, unit: 'porsiyon', cal: 250, prot: 12, carb: 10, fat: 18 },
+                { id: 'tr6', cat: 'Kahvaltılık', name: 'Sucuklu Yumurta (2 yumurta)', baseQty: 1, unit: 'porsiyon', cal: 340, prot: 19, carb: 2, fat: 28 },
+                { id: 'tr7', cat: 'Kahvaltılık', name: 'Kaşarlı Tost', baseQty: 1, unit: 'adet', cal: 350, prot: 15, carb: 32, fat: 18 },
+                { id: 'tr8', cat: 'Kahvaltılık', name: 'Sucuk', baseQty: 30, unit: 'g', cal: 130, prot: 6, carb: 0.5, fat: 11.5 },
+                { id: 'tr9', cat: 'Kahvaltılık', name: 'Siyah Zeytin', baseQty: 5, unit: 'adet', cal: 45, prot: 0.3, carb: 1, fat: 4.5 },
+                { id: 'tr10', cat: 'Kahvaltılık', name: 'Yeşil Zeytin', baseQty: 5, unit: 'adet', cal: 30, prot: 0.2, carb: 0.8, fat: 3 },
+                { id: 'tr11', cat: 'Kahvaltılık', name: 'Bal', baseQty: 20, unit: 'g', cal: 64, prot: 0, carb: 17, fat: 0 },
+                { id: 'tr12', cat: 'Kahvaltılık', name: 'Reçel', baseQty: 20, unit: 'g', cal: 52, prot: 0, carb: 13, fat: 0 },
+                { id: 'tr13', cat: 'Kahvaltılık', name: 'Fındık Kreması', baseQty: 20, unit: 'g', cal: 108, prot: 1.2, carb: 11.5, fat: 6.2 },
+                { id: 'tr14', cat: 'Ev Yemekleri', name: 'Tavuk Sote', baseQty: 1, unit: 'porsiyon', cal: 270, prot: 30, carb: 8, fat: 13 },
+                { id: 'tr15', cat: 'Ev Yemekleri', name: 'Etli Kuru Fasulye', baseQty: 1, unit: 'porsiyon', cal: 330, prot: 20, carb: 33, fat: 13 },
+                { id: 'tr16', cat: 'Ev Yemekleri', name: 'Etli Nohut', baseQty: 1, unit: 'porsiyon', cal: 360, prot: 20, carb: 37, fat: 14 },
+                { id: 'tr17', cat: 'Ev Yemekleri', name: 'Karnıyarık', baseQty: 1, unit: 'adet', cal: 300, prot: 10, carb: 14, fat: 23 },
+                { id: 'tr18', cat: 'Ev Yemekleri', name: 'İzmir Köfte', baseQty: 1, unit: 'porsiyon', cal: 420, prot: 23, carb: 25, fat: 25 },
+                { id: 'tr19', cat: 'Ev Yemekleri', name: 'Mantı (Yoğurtlu)', baseQty: 1, unit: 'porsiyon', cal: 500, prot: 21, carb: 62, fat: 18 },
+                { id: 'tr20', cat: 'Ev Yemekleri', name: 'Zeytinyağlı Taze Fasulye', baseQty: 1, unit: 'porsiyon', cal: 160, prot: 3, carb: 12, fat: 11 },
+                { id: 'tr21', cat: 'Ev Yemekleri', name: 'Zeytinyağlı Yaprak Sarma', baseQty: 1, unit: 'adet', cal: 35, prot: 0.6, carb: 4.5, fat: 1.6 },
+                { id: 'tr22', cat: 'Ev Yemekleri', name: 'Ezogelin Çorbası', baseQty: 1, unit: 'porsiyon', cal: 160, prot: 6, carb: 23, fat: 5 },
+                { id: 'tr23', cat: 'Ev Yemekleri', name: 'Tarhana Çorbası', baseQty: 1, unit: 'porsiyon', cal: 130, prot: 5, carb: 20, fat: 3.5 },
+                { id: 'tr24', cat: 'Ev Yemekleri', name: 'Tavuk Suyu Çorbası', baseQty: 1, unit: 'porsiyon', cal: 110, prot: 7, carb: 11, fat: 4 },
+                { id: 'tr25', cat: 'Ev Yemekleri', name: 'Cacık', baseQty: 1, unit: 'porsiyon', cal: 90, prot: 5, carb: 7, fat: 4.5 },
+                { id: 'tr26', cat: 'Ev Yemekleri', name: 'Çoban Salata (Yağlı)', baseQty: 1, unit: 'porsiyon', cal: 130, prot: 2, carb: 9, fat: 10 },
+                { id: 'tr27', cat: 'Ev Yemekleri', name: 'Patates Kızartması', baseQty: 100, unit: 'g', cal: 310, prot: 3.4, carb: 40, fat: 15 },
+                { id: 'tr28', cat: 'Ev Yemekleri', name: 'Çiğ Köfte Dürüm', baseQty: 1, unit: 'adet', cal: 420, prot: 11, carb: 75, fat: 9 },
+                { id: 'tr29', cat: 'İçecek', name: 'Çay (Şekersiz)', baseQty: 1, unit: 'bardak', cal: 2, prot: 0, carb: 0.4, fat: 0 },
+                { id: 'tr30', cat: 'İçecek', name: 'Küp Şeker', baseQty: 1, unit: 'adet', cal: 12, prot: 0, carb: 3, fat: 0 },
+                { id: 'tr31', cat: 'İçecek', name: 'Türk Kahvesi (Sade)', baseQty: 1, unit: 'fincan', cal: 5, prot: 0.3, carb: 0.7, fat: 0.1 },
+                { id: 'tr32', cat: 'İçecek', name: 'Sütlü Kahve (Latte)', baseQty: 300, unit: 'ml', cal: 160, prot: 10, carb: 15, fat: 6 },
+                { id: 'tr33', cat: 'İçecek', name: 'Kola', baseQty: 330, unit: 'ml', cal: 139, prot: 0, carb: 35, fat: 0 },
+                { id: 'tr34', cat: 'İçecek', name: 'Kola (Şekersiz)', baseQty: 330, unit: 'ml', cal: 1, prot: 0, carb: 0, fat: 0 },
+                { id: 'tr35', cat: 'İçecek', name: 'Portakal Suyu', baseQty: 200, unit: 'ml', cal: 90, prot: 1.4, carb: 21, fat: 0.4 },
+                { id: 'tr36', cat: 'Tatlı & Atıştırmalık', name: 'Baklava', baseQty: 1, unit: 'dilim', cal: 180, prot: 3, carb: 20, fat: 10 },
+                { id: 'tr37', cat: 'Tatlı & Atıştırmalık', name: 'Sütlaç', baseQty: 1, unit: 'porsiyon', cal: 260, prot: 7, carb: 45, fat: 6 },
+                { id: 'tr38', cat: 'Tatlı & Atıştırmalık', name: 'Sütlü Çikolata', baseQty: 30, unit: 'g', cal: 160, prot: 2.3, carb: 17.5, fat: 9 },
+                { id: 'tr39', cat: 'Tatlı & Atıştırmalık', name: 'Bitter Çikolata (%70)', baseQty: 30, unit: 'g', cal: 175, prot: 2.4, carb: 13.5, fat: 12.5 },
+                { id: 'tr40', cat: 'Tatlı & Atıştırmalık', name: 'Patates Cipsi', baseQty: 30, unit: 'g', cal: 160, prot: 2, carb: 16, fat: 10 },
+                { id: 'tr41', cat: 'Tatlı & Atıştırmalık', name: 'Petibör Bisküvi', baseQty: 4, unit: 'adet', cal: 120, prot: 2, carb: 20, fat: 3.5 },
+                { id: 'tr42', cat: 'Tatlı & Atıştırmalık', name: 'Dondurma', baseQty: 1, unit: 'top', cal: 100, prot: 1.8, carb: 12, fat: 5 }
             ];
 
             var CATEGORIES = [
@@ -1794,6 +1836,10 @@
                 'Meyve & Sebze',
                 'Kuruyemiş & Yağlar',
                 'Dışarıda / Fast Food',
+                'Kahvaltılık',
+                'Ev Yemekleri',
+                'İçecek',
+                'Tatlı & Atıştırmalık',
                 'Favorilerim'
             ];
 
