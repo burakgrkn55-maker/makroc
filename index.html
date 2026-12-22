@@ -1259,6 +1259,10 @@
                 <div id="add-meal-selector" class="meal-selector-pills"></div>
             </div>
 
+            <button type="button" id="btn-photo" class="btn-secondary" onclick="document.getElementById('photo-file').click()">📷 Fotoğraftan Tahmin Et</button>
+            <input type="file" id="photo-file" class="hidden" accept="image/*" onchange="estimatePhoto(event)">
+            <div id="photo-note" class="macro-rem hidden"></div>
+
             <div class="segmented">
                 <button type="button" id="btn-mode-quick" class="active" onclick="switchAddMode('quick')">Besin Veritabanı</button>
                 <button type="button" id="btn-mode-manual" onclick="switchAddMode('manual')">Manuel / Kaba Giriş</button>
@@ -2347,6 +2351,7 @@
                 var fat = parseFloat(document.getElementById('man-fat').value) || 0;
                 addLogEntry({ name: name, qtyLabel: 'Kaba giriş', cal: cal, prot: prot, carb: carb, fat: fat });
                 e.target.reset();
+                document.getElementById('photo-note').classList.add('hidden');
                 window.switchTab('dashboard');
                 showToast(name + ' → ' + getMealObj(activeMeal).name);
             };
@@ -2590,6 +2595,69 @@
                 }
                 coachBusy = false;
                 document.getElementById('coach-send').disabled = false;
+            };
+
+            // --- FOTOĞRAFTAN TAHMİN ---
+            function shrinkImage(file) {
+                return new Promise(function (resolve, reject) {
+                    var img = new Image();
+                    img.onload = function () {
+                        var k = Math.min(1, 1024 / Math.max(img.width, img.height));
+                        var c = document.createElement('canvas');
+                        c.width = Math.round(img.width * k);
+                        c.height = Math.round(img.height * k);
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        URL.revokeObjectURL(img.src);
+                        resolve(c.toDataURL('image/jpeg', 0.8).split(',')[1]);
+                    };
+                    img.onerror = function () { reject(new Error('Fotoğraf açılamadı.')); };
+                    img.src = URL.createObjectURL(file);
+                });
+            }
+
+            window.estimatePhoto = async function (e) {
+                var file = e.target.files[0];
+                e.target.value = '';
+                if (!file) return;
+                var key = safeGet('mk_gemini_key', '');
+                if (!key) { showToast('Önce Koç sekmesinden anahtarı ekle'); return; }
+                var btn = document.getElementById('btn-photo');
+                var note = document.getElementById('photo-note');
+                btn.disabled = true;
+                note.classList.remove('hidden');
+                note.textContent = 'Fotoğraf inceleniyor...';
+                try {
+                    var body = JSON.stringify({
+                        contents: [{ role: 'user', parts: [
+                            { text: 'Fotoğraftaki yiyeceklerin tamamı için porsiyonu tahmin et. Yalnızca JSON döndür: {"name": "Türkçe kısa ad ve tahmini gram", "cal": sayı, "prot": sayı, "carb": sayı, "fat": sayı}. Fotoğrafta yiyecek yoksa {"name": ""} döndür.' },
+                            { inlineData: { mimeType: 'image/jpeg', data: await shrinkImage(file) } }
+                        ] }],
+                        generationConfig: { responseMimeType: 'application/json' }
+                    });
+                    var res;
+                    for (var i = 0; i < MODELS.length; i++) {
+                        res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELS[i] + ':generateContent', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                            body: body
+                        });
+                        if ([404, 429, 503].indexOf(res.status) === -1) break;
+                    }
+                    var data = await res.json();
+                    if (!res.ok) throw new Error((data.error && data.error.message) || ('Hata ' + res.status));
+                    var text = data.candidates[0].content.parts.filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join('');
+                    var r = JSON.parse(text);
+                    if (!r.name || !(Number(r.cal) >= 0)) throw new Error('Fotoğrafta yemek seçilemedi.');
+                    window.switchAddMode('manual');
+                    document.getElementById('man-name').value = r.name;
+                    ['cal', 'prot', 'carb', 'fat'].forEach(function (k) {
+                        document.getElementById('man-' + k).value = Math.max(0, Math.round(Number(r[k]) || 0));
+                    });
+                    note.textContent = 'Bu bir tahmin. Gramı ve değerleri kontrol et, sonra "Seçili Öğüne Ekle"ye bas. Fotoğraf Google\'a gönderildi.';
+                } catch (err) {
+                    note.textContent = 'Tahmin alınamadı: ' + err.message;
+                }
+                btn.disabled = false;
             };
 
             // --- BAŞLAT ---
